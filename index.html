@@ -626,32 +626,43 @@
             setupEventListeners();
             renderMemberFilters();
 
-            // Attempt Firebase initialization if config is provided
-            if (typeof __firebase_config !== "undefined" && __firebase_config) {
-                try {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
+            // Firebase configuration for calender-golf
+            const defaultFirebaseConfig = {
+                apiKey: "AIzaSyBEsXQ-MlO3wsLS9j_56su_Nulfs8UUDuc",
+                authDomain: "calender-golf.firebaseapp.com",
+                databaseURL: "https://calender-golf-default-rtdb.asia-southeast1.firebasedatabase.app",
+                projectId: "calender-golf",
+                storageBucket: "calender-golf.firebasestorage.app",
+                messagingSenderId: "1079365231648",
+                appId: "1:1079365231648:web:76a751c5eb89c66a58c845",
+                measurementId: "G-C9N6459XC1"
+            };
 
-                    // Rule 3: Auth before queries
-                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
+            // Use environment config if present, otherwise use project config
+            const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
+                ? JSON.parse(__firebase_config)
+                : defaultFirebaseConfig;
 
-                    state.user = auth.currentUser;
-                    if (state.user) {
-                        state.useFirebase = true;
-                        updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
-                        subscribeToFirestore();
-                    }
-                } catch (err) {
-                    console.error("Firebase init failed, using in-memory demo mode:", err);
-                    loadSampleData();
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Rule 3: Auth before queries
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
                 }
-            } else {
+
+                state.user = auth.currentUser;
+                if (state.user) {
+                    state.useFirebase = true;
+                    updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
+                    subscribeToFirestore();
+                }
+            } catch (err) {
+                console.error("Firebase init failed, using in-memory demo mode:", err);
                 loadSampleData();
             }
 
