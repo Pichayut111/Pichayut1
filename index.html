@@ -73,7 +73,7 @@
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- Auth Overlay (Login / Register with Email & Password) -->
+    <!-- Auth Overlay (Login Only - Admin adds family accounts in Firebase Console) -->
     <div id="authOverlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-cream">
         <div class="bg-warmwhite rounded-3xl shadow-card w-full max-w-md p-6 sm:p-8 border border-sand flex flex-col gap-5">
             <div class="flex flex-col items-center text-center gap-2">
@@ -81,7 +81,7 @@
                     <i data-lucide="lock" class="w-7 h-7"></i>
                 </div>
                 <h2 class="font-display font-semibold text-2xl text-stone-800">เข้าสู่ระบบปฏิทินครอบครัว</h2>
-                <p class="text-sm text-stone-500">กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านเพื่อดูและจัดการกิจกรรมร่วมกัน</p>
+                <p class="text-sm text-stone-500">เฉพาะสมาชิกในครอบครัวที่ได้รับอนุญาตเท่านั้น กรุณากรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน</p>
             </div>
 
             <form id="authForm" class="flex flex-col gap-3.5">
@@ -91,7 +91,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1">รหัสผ่าน</label>
-                    <input type="password" id="authPasswordInput" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
+                    <input type="password" id="authPasswordInput" required minlength="6" placeholder="กรอกรหัสผ่านของคุณ" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
                 </div>
                 <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-display bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
                 <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shadow-sm transition active:scale-[0.98]">
@@ -99,10 +99,9 @@
                 </button>
             </form>
 
-            <div class="text-center text-xs text-stone-500 font-display">
-                <span id="authToggleHint">ยังไม่มีบัญชีสมาชิก?</span>
-                <button type="button" id="authToggleModeBtn" class="text-terracotta font-medium hover:underline ml-1">สมัครสมาชิกใหม่</button>
-            </div>
+            <p class="text-center text-[11px] text-stone-400 font-display">
+                หากยังไม่มีบัญชี กรุณาติดต่อผู้ดูแลปฏิทินของบ้านเพื่อเพิ่มอีเมลของคุณ
+            </p>
         </div>
     </div>
 
@@ -622,7 +621,7 @@
     <!-- Firebase & App Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
@@ -705,7 +704,6 @@
 
         let db = null;
         let auth = null;
-        let authMode = "login"; // "login" | "register"
         let firestoreSubscribed = false;
         let appId = typeof __app_id !== "undefined" ? __app_id : "family-calendar-app";
 
@@ -1409,22 +1407,10 @@
         // Event Listeners Setup
         // ==========================================
         function setupEventListeners() {
-            // Email / Password Auth Form
+            // Email / Password Auth Form (Login Only)
             const authForm = document.getElementById("authForm");
-            const authToggleBtn = document.getElementById("authToggleModeBtn");
             const authSubmitBtn = document.getElementById("authSubmitBtn");
-            const authToggleHint = document.getElementById("authToggleHint");
             const authErrorMsg = document.getElementById("authErrorMsg");
-
-            if (authToggleBtn) {
-                authToggleBtn.addEventListener("click", () => {
-                    authMode = authMode === "login" ? "register" : "login";
-                    authSubmitBtn.textContent = authMode === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก";
-                    authToggleHint.textContent = authMode === "login" ? "ยังไม่มีบัญชีสมาชิก?" : "มีบัญชีอยู่แล้ว?";
-                    authToggleBtn.textContent = authMode === "login" ? "สมัครสมาชิกใหม่" : "กลับไปเข้าสู่ระบบ";
-                    authErrorMsg.classList.add("hidden");
-                });
-            }
 
             if (authForm) {
                 authForm.addEventListener("submit", async (e) => {
@@ -1436,19 +1422,14 @@
                     authSubmitBtn.disabled = true;
 
                     try {
-                        if (authMode === "login") {
-                            await signInWithEmailAndPassword(auth, email, password);
-                            showToast("เข้าสู่ระบบเรียบร้อย");
-                        } else {
-                            await createUserWithEmailAndPassword(auth, email, password);
-                            showToast("สมัครสมาชิกและเข้าสู่ระบบเรียบร้อย");
-                        }
+                        await signInWithEmailAndPassword(auth, email, password);
+                        showToast("เข้าสู่ระบบเรียบร้อย");
                         authForm.reset();
                     } catch (err) {
                         let msg = "ไม่สามารถเข้าสู่ระบบได้ กรุณาตรวจสอบอีเมลและรหัสผ่าน";
-                        if (err.code === "auth/email-already-in-use") msg = "อีเมลนี้ถูกใช้งานแล้ว";
-                        else if (err.code === "auth/weak-password") msg = "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร";
-                        else if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") msg = "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+                        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+                            msg = "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชีนี้ยังไม่ได้รับอนุญาต";
+                        }
                         authErrorMsg.textContent = msg;
                         authErrorMsg.classList.remove("hidden");
                     } finally {
