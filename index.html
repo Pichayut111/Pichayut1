@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Leaflet Map (Free, No API Key Required) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -72,38 +75,6 @@
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
-
-    <!-- Auth Overlay (Login Only - Admin adds family accounts in Firebase Console) -->
-    <div id="authOverlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-cream">
-        <div class="bg-warmwhite rounded-3xl shadow-card w-full max-w-md p-6 sm:p-8 border border-sand flex flex-col gap-5">
-            <div class="flex flex-col items-center text-center gap-2">
-                <div class="w-14 h-14 rounded-2xl bg-terracotta/15 text-terracotta flex items-center justify-center">
-                    <i data-lucide="lock" class="w-7 h-7"></i>
-                </div>
-                <h2 class="font-display font-semibold text-2xl text-stone-800">เข้าสู่ระบบปฏิทินครอบครัว</h2>
-                <p class="text-sm text-stone-500">เฉพาะสมาชิกในครอบครัวที่ได้รับอนุญาตเท่านั้น กรุณากรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน</p>
-            </div>
-
-            <form id="authForm" class="flex flex-col gap-3.5">
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1">อีเมล</label>
-                    <input type="email" id="authEmailInput" required placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1">รหัสผ่าน</label>
-                    <input type="password" id="authPasswordInput" required minlength="6" placeholder="กรอกรหัสผ่านของคุณ" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
-                </div>
-                <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-display bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
-                <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shadow-sm transition active:scale-[0.98]">
-                    เข้าสู่ระบบ
-                </button>
-            </form>
-
-            <p class="text-center text-[11px] text-stone-400 font-display">
-                หากยังไม่มีบัญชี กรุณาติดต่อผู้ดูแลปฏิทินของบ้านเพื่อเพิ่มอีเมลของคุณ
-            </p>
-        </div>
-    </div>
 
     <!-- Top Navigation Bar -->
     <header class="bg-warmwhite border-b border-sand sticky top-0 z-30 shadow-soft">
@@ -234,6 +205,11 @@
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
                     <select id="categoryFilter" class="px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm text-stone-700 outline-none focus:border-terracotta cursor-pointer">
                         <option value="all">ทุกหมวดหมู่</option>
+                        <option value="travel">ท่องเที่ยว</option>
+                        <option value="health">นัดหมอ / สุขภาพ</option>
+                        <option value="school">โรงเรียน / งาน</option>
+                        <option value="birthday">วันเกิด / ฉลอง</option>
+                        <option value="general">ทั่วไป</option>
                     </select>
 
                     <!-- Member Filter Pills Container -->
@@ -312,13 +288,40 @@
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1">หมวดหมู่</label>
                         <select id="eventCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
-                            <!-- Rendered dynamically -->
+                            <option value="general">ทั่วไป</option>
+                            <option value="travel">ท่องเที่ยว</option>
+                            <option value="health">นัดหมอ / สุขภาพ</option>
+                            <option value="school">โรงเรียน / งาน</option>
+                            <option value="birthday">วันเกิด / ฉลอง</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1">สถานที่</label>
                         <input type="text" id="eventLocationInput" placeholder="เช่น โรงพยาบาล, ร้านอาหาร..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
                     </div>
+                </div>
+
+                <!-- Map Picker -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label class="text-sm font-medium text-stone-700 flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-sage"></i>
+                            <span>ปักหมุดสถานที่บนแผนที่ (ไม่บังคับ)</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="useCurrentLocationBtn" class="text-xs font-display text-sage hover:underline flex items-center gap-1">
+                                <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                                <span>ตำแหน่งปัจจุบัน</span>
+                            </button>
+                            <button type="button" id="clearMapPinBtn" class="hidden text-xs font-display text-rose-500 hover:underline">
+                                ล้างหมุด
+                            </button>
+                        </div>
+                    </div>
+                    <div id="eventMapPicker" class="w-full h-48 rounded-2xl border border-sand overflow-hidden bg-cream z-0"></div>
+                    <p id="eventMapCoordsText" class="text-[11px] text-stone-400 font-display">คลิกบนแผนที่เพื่อมาร์คจุดสถานที่</p>
+                    <input type="hidden" id="eventLatInput">
+                    <input type="hidden" id="eventLngInput">
                 </div>
 
                 <!-- Reminder Setting -->
@@ -414,7 +417,16 @@
                 <!-- Location -->
                 <div id="detailLocationRow" class="flex items-start gap-3 text-stone-700 hidden">
                     <i data-lucide="map-pin" class="w-5 h-5 text-sage shrink-0 mt-0.5"></i>
-                    <div id="detailLocation" class="text-sm">สถานที่</div>
+                    <div class="flex-1 min-w-0">
+                        <div id="detailLocation" class="text-sm">สถานที่</div>
+                        <div id="detailMapContainer" class="hidden mt-2 flex flex-col gap-2">
+                            <div id="detailMap" class="w-full h-44 rounded-2xl border border-sand overflow-hidden bg-cream z-0"></div>
+                            <a id="detailOpenGoogleMapsBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage/15 hover:bg-sage/25 text-sage font-display text-xs font-medium transition w-fit">
+                                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                                <span>เปิดนำทางใน Google Maps</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
                 <!-- Members -->
                 <div class="flex items-start gap-3">
@@ -448,7 +460,7 @@
         </div>
     </div>
 
-    <!-- Family Members & Categories Modal -->
+    <!-- Family Members Modal -->
     <div id="membersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
         <div class="bg-warmwhite rounded-3xl shadow-card w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden border border-sand">
             <div class="px-6 py-4 border-b border-sand flex items-center justify-between bg-cream/60">
@@ -470,18 +482,6 @@
                     </button>
                 </div>
 
-                <!-- Account Info & Logout -->
-                <div id="accountSettingsBox" class="hidden p-3.5 rounded-2xl bg-sand/35 border border-sand flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[11px] font-display text-stone-500">เข้าสู่ระบบด้วยอีเมล</p>
-                        <p id="currentUserEmailText" class="font-display font-medium text-xs text-stone-800 truncate">-</p>
-                    </div>
-                    <button type="button" id="logoutBtn" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-xs font-display font-medium text-rose-600 shrink-0 transition flex items-center gap-1">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                        <span>ออกจากระบบ</span>
-                    </button>
-                </div>
-
                 <!-- Add Member Form -->
                 <div class="flex flex-col gap-2">
                     <h4 class="font-display text-sm font-medium text-stone-700">สมาชิกในครอบครัว</h4>
@@ -497,46 +497,6 @@
                 <!-- Members List -->
                 <div id="membersListContainer" class="flex flex-col gap-2">
                     <!-- Rendered dynamically -->
-                </div>
-
-                <!-- Categories Management Section -->
-                <div class="pt-4 border-t border-sand flex flex-col gap-3">
-                    <h4 class="font-display text-sm font-medium text-stone-700 flex items-center gap-1.5">
-                        <i data-lucide="tag" class="w-4 h-4 text-terracotta"></i>
-                        <span>หมวดหมู่กิจกรรม</span>
-                    </h4>
-                    <form id="addCategoryForm" class="flex flex-col gap-2">
-                        <input type="hidden" id="editCategoryIdInput">
-                        <div class="flex gap-2 items-center">
-                            <input type="color" id="newCategoryColor" value="#0EA5E9" class="w-10 h-10 rounded-xl border border-sand cursor-pointer p-0.5 bg-white shrink-0" title="เลือกสีหมวดหมู่">
-                            <input type="text" id="newCategoryName" required maxlength="30" placeholder="ชื่อหมวดหมู่ เช่น ช้อปปิ้ง, ออกกำลังกาย" class="flex-1 px-3.5 py-2 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
-                            <button type="submit" id="saveCategoryBtn" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shrink-0 transition">
-                                เพิ่ม
-                            </button>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <select id="newCategoryIcon" class="px-3 py-1.5 rounded-xl bg-cream border border-sand text-xs text-stone-700 outline-none focus:border-terracotta cursor-pointer">
-                                <option value="tag">ไอคอน: ป้ายกำกับ</option>
-                                <option value="calendar">ไอคอน: ปฏิทิน</option>
-                                <option value="plane">ไอคอน: ท่องเที่ยว / เครื่องบิน</option>
-                                <option value="stethoscope">ไอคอน: สุขภาพ / หมอ</option>
-                                <option value="briefcase">ไอคอน: งาน / โรงเรียน</option>
-                                <option value="cake">ไอคอน: วันเกิด / ฉลอง</option>
-                                <option value="shopping-bag">ไอคอน: ช้อปปิ้ง</option>
-                                <option value="utensils">ไอคอน: อาหาร / กินข้าว</option>
-                                <option value="home">ไอคอน: บ้าน</option>
-                                <option value="car">ไอคอน: เดินทาง / รถ</option>
-                                <option value="heart">ไอคอน: ครอบครัว / หัวใจ</option>
-                                <option value="star">ไอคอน: พิเศษ / ดาว</option>
-                            </select>
-                            <button type="button" id="cancelEditCategoryBtn" class="hidden text-xs font-display text-stone-500 hover:text-terracotta underline">
-                                ยกเลิกการแก้ไข
-                            </button>
-                        </div>
-                    </form>
-                    <div id="categoriesListContainer" class="flex flex-col gap-2">
-                        <!-- Rendered dynamically -->
-                    </div>
                 </div>
             </div>
         </div>
@@ -621,7 +581,7 @@
     <!-- Firebase & App Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
@@ -633,28 +593,13 @@
         ];
         const THAI_DAYS_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
 
-        const DEFAULT_CATEGORIES = [
-            { id: "travel", label: "ท่องเที่ยว", bg: "#E0F2FE", text: "#0369A1", icon: "plane" },
-            { id: "health", label: "นัดหมอ / สุขภาพ", bg: "#FEE2E2", text: "#B91C1C", icon: "stethoscope" },
-            { id: "school", label: "โรงเรียน / งาน", bg: "#FEF3C7", text: "#B45309", icon: "briefcase" },
-            { id: "birthday", label: "วันเกิด / ฉลอง", bg: "#FCE7F3", text: "#BE185D", icon: "cake" },
-            { id: "general", label: "ทั่วไป", bg: "#EFEAE0", text: "#57534E", icon: "calendar" }
-        ];
-
-        const CATEGORIES = {};
-        function syncCategoriesMap() {
-            Object.keys(CATEGORIES).forEach(k => delete CATEGORIES[k]);
-            state.categories.forEach(c => { CATEGORIES[c.id] = c; });
-        }
-
-        function hexToLightBg(hex) {
-            const clean = (hex || "#57534E").replace("#", "");
-            if (clean.length !== 6) return "#EFEAE0";
-            const r = parseInt(clean.slice(0, 2), 16);
-            const g = parseInt(clean.slice(2, 4), 16);
-            const b = parseInt(clean.slice(4, 6), 16);
-            return `rgba(${r}, ${g}, ${b}, 0.14)`;
-        }
+        const CATEGORIES = {
+            travel: { label: "ท่องเที่ยว", bg: "#E0F2FE", text: "#0369A1", icon: "plane" },
+            health: { label: "นัดหมอ / สุขภาพ", bg: "#FEE2E2", text: "#B91C1C", icon: "stethoscope" },
+            school: { label: "โรงเรียน / งาน", bg: "#FEF3C7", text: "#B45309", icon: "briefcase" },
+            birthday: { label: "วันเกิด / ฉลอง", bg: "#FCE7F3", text: "#BE185D", icon: "cake" },
+            general: { label: "ทั่วไป", bg: "#EFEAE0", text: "#57534E", icon: "calendar" }
+        };
 
         const DEFAULT_MEMBERS = [
             { id: "m_dad", name: "คุณพ่อ", color: "#3B82F6" },
@@ -690,7 +635,6 @@
             calendarTitle: DEFAULT_CALENDAR_TITLE,
             calendarSubtitle: DEFAULT_CALENDAR_SUBTITLE,
             members: [...DEFAULT_MEMBERS],
-            categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
             events: [],
             activeEventId: null,
             tempAttachments: [],
@@ -702,21 +646,25 @@
             triggeredPopupIds: new Set()
         };
 
+        // Firebase references
         let db = null;
         let auth = null;
-        let firestoreSubscribed = false;
         let appId = typeof __app_id !== "undefined" ? __app_id : "family-calendar-app";
+
+        // Map instances
+        let pickerMap = null;
+        let pickerMarker = null;
+        let detailMap = null;
+        let detailMarker = null;
 
         // ==========================================
         // Initialization
         // ==========================================
         async function initApp() {
             lucide.createIcons();
-            syncCategoriesMap();
             loadLocalCalendarMeta();
             applyCalendarMeta();
             setupEventListeners();
-            renderCategorySelects();
             renderMemberFilters();
 
             const defaultFirebaseConfig = {
@@ -741,37 +689,18 @@
 
                 if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
                 }
 
-                onAuthStateChanged(auth, (user) => {
-                    state.user = user;
-                    const overlay = document.getElementById("authOverlay");
-                    const accBox = document.getElementById("accountSettingsBox");
-                    const emailText = document.getElementById("currentUserEmailText");
-
-                    if (user) {
-                        state.useFirebase = true;
-                        if (overlay) overlay.classList.add("hidden");
-                        if (accBox) accBox.classList.remove("hidden");
-                        if (emailText) emailText.textContent = user.email || "บัญชีครอบครัว";
-                        updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
-                        if (!firestoreSubscribed) {
-                            firestoreSubscribed = true;
-                            subscribeToFirestore();
-                        }
-                    } else {
-                        state.useFirebase = false;
-                        firestoreSubscribed = false;
-                        if (accBox) accBox.classList.add("hidden");
-                        if (overlay) overlay.classList.remove("hidden");
-                        updateSyncStatus("รอเข้าสู่ระบบ", false);
-                    }
-                    lucide.createIcons();
-                });
+                state.user = auth.currentUser;
+                if (state.user) {
+                    state.useFirebase = true;
+                    updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
+                    subscribeToFirestore();
+                }
             } catch (err) {
                 console.error("Firebase init failed, using in-memory demo mode:", err);
-                const overlay = document.getElementById("authOverlay");
-                if (overlay) overlay.classList.add("hidden");
                 loadSampleData();
             }
 
@@ -889,14 +818,14 @@
             if (!ev) return;
             state.activeEventId = eventId;
 
-            const cat = CATEGORIES[ev.category] || state.categories[0] || DEFAULT_CATEGORIES[4];
+            const cat = CATEGORIES[ev.category] || CATEGORIES.general;
             const color = getEventPrimaryColor(ev);
 
             document.getElementById("detailColorBand").style.backgroundColor = color;
             const badge = document.getElementById("detailCategoryBadge");
             badge.style.backgroundColor = cat.bg;
             badge.style.color = cat.text;
-            badge.innerHTML = `<i data-lucide="${cat.icon || "tag"}" class="w-3.5 h-3.5"></i><span>${escapeHtml(cat.label)}</span>`;
+            badge.innerHTML = `<i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i><span>${cat.label}</span>`;
 
             document.getElementById("detailTitle").textContent = ev.title;
 
@@ -918,11 +847,24 @@
             }
 
             const locRow = document.getElementById("detailLocationRow");
-            if (ev.location) {
-                document.getElementById("detailLocation").textContent = ev.location;
+            const detailMapContainer = document.getElementById("detailMapContainer");
+            const hasCoords = ev.lat !== null && ev.lat !== undefined && ev.lng !== null && ev.lng !== undefined && ev.lat !== "" && ev.lng !== "";
+
+            if (ev.location || hasCoords) {
+                document.getElementById("detailLocation").textContent = ev.location || "พิกัดที่ปักหมุดไว้";
                 locRow.classList.remove("hidden");
             } else {
                 locRow.classList.add("hidden");
+            }
+
+            if (hasCoords) {
+                detailMapContainer.classList.remove("hidden");
+                const lat = Number(ev.lat);
+                const lng = Number(ev.lng);
+                document.getElementById("detailOpenGoogleMapsBtn").href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+                setTimeout(() => initDetailMap(lat, lng), 120);
+            } else {
+                detailMapContainer.classList.add("hidden");
             }
 
             const membersEl = document.getElementById("detailMembers");
@@ -991,7 +933,6 @@
 
         function openMembersModal() {
             renderMembersListInModal();
-            renderCategoriesListInModal();
             const modal = document.getElementById("membersModal");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
@@ -1039,97 +980,6 @@
                     showToast("ลบสมาชิกเรียบร้อย");
                 });
             });
-            lucide.createIcons();
-        }
-
-        function renderCategorySelects() {
-            syncCategoriesMap();
-            const filterSel = document.getElementById("categoryFilter");
-            const eventSel = document.getElementById("eventCategoryInput");
-
-            if (filterSel) {
-                const prevFilter = state.selectedCategoryFilter || "all";
-                filterSel.innerHTML = `<option value="all">ทุกหมวดหมู่</option>` +
-                    state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("");
-                filterSel.value = (prevFilter === "all" || CATEGORIES[prevFilter]) ? prevFilter : "all";
-                state.selectedCategoryFilter = filterSel.value;
-            }
-
-            if (eventSel) {
-                const prevVal = eventSel.value;
-                eventSel.innerHTML = state.categories
-                    .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`)
-                    .join("");
-                if (prevVal && CATEGORIES[prevVal]) {
-                    eventSel.value = prevVal;
-                } else if (state.categories.length > 0) {
-                    eventSel.value = state.categories[0].id;
-                }
-            }
-        }
-
-        function renderCategoriesListInModal() {
-            const container = document.getElementById("categoriesListContainer");
-            if (!container) return;
-            container.innerHTML = "";
-
-            state.categories.forEach(c => {
-                const row = document.createElement("div");
-                row.className = "flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-cream border border-sand";
-                row.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0" style="background-color:${c.bg};color:${c.text}">
-                            <i data-lucide="${c.icon || "tag"}" class="w-4 h-4"></i>
-                        </span>
-                        <span class="font-display text-sm font-medium text-stone-800 truncate">${escapeHtml(c.label)}</span>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-id="${escapeHtml(c.id)}" class="edit-category-btn p-1.5 rounded-lg text-stone-400 hover:text-terracotta hover:bg-sand/60 transition" title="แก้ไขหมวดหมู่">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" data-id="${escapeHtml(c.id)}" class="delete-category-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบหมวดหมู่">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(row);
-            });
-
-            container.querySelectorAll(".edit-category-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const c = state.categories.find(x => x.id === btn.dataset.id);
-                    if (!c) return;
-                    document.getElementById("editCategoryIdInput").value = c.id;
-                    document.getElementById("newCategoryName").value = c.label;
-                    document.getElementById("newCategoryColor").value = c.text || "#57534E";
-                    document.getElementById("newCategoryIcon").value = c.icon || "tag";
-                    document.getElementById("saveCategoryBtn").textContent = "บันทึก";
-                    document.getElementById("cancelEditCategoryBtn").classList.remove("hidden");
-                    document.getElementById("newCategoryName").focus();
-                });
-            });
-
-            container.querySelectorAll(".delete-category-btn").forEach(btn => {
-                btn.addEventListener("click", async () => {
-                    const id = btn.dataset.id;
-                    if (state.categories.length <= 1) {
-                        showToast("ต้องมีหมวดหมู่อย่างน้อย 1 รายการ");
-                        return;
-                    }
-                    const ok = await confirmDialog("ยืนยันการลบหมวดหมู่", "ต้องการลบหมวดหมู่นี้ใช่หรือไม่?");
-                    if (!ok) return;
-                    if (state.useFirebase && db) {
-                        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "family_categories", id));
-                    } else {
-                        state.categories = state.categories.filter(x => x.id !== id);
-                        renderCategorySelects();
-                        renderCategoriesListInModal();
-                        renderAll();
-                    }
-                    showToast("ลบหมวดหมู่เรียบร้อย");
-                });
-            });
-
             lucide.createIcons();
         }
 
@@ -1214,20 +1064,6 @@
                 }
             }, (error) => {
                 console.error("Settings snapshot error:", error);
-            });
-
-            const categoriesCol = collection(db, "artifacts", appId, "public", "data", "family_categories");
-            onSnapshot(categoriesCol, (snapshot) => {
-                if (!snapshot.empty) {
-                    state.categories = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                } else {
-                    state.categories = DEFAULT_CATEGORIES.map(c => ({ ...c }));
-                }
-                renderCategorySelects();
-                renderCategoriesListInModal();
-                renderAll();
-            }, (error) => {
-                console.error("Categories snapshot error:", error);
             });
         }
 
@@ -1407,47 +1243,6 @@
         // Event Listeners Setup
         // ==========================================
         function setupEventListeners() {
-            // Email / Password Auth Form (Login Only)
-            const authForm = document.getElementById("authForm");
-            const authSubmitBtn = document.getElementById("authSubmitBtn");
-            const authErrorMsg = document.getElementById("authErrorMsg");
-
-            if (authForm) {
-                authForm.addEventListener("submit", async (e) => {
-                    e.preventDefault();
-                    if (!auth) return;
-                    const email = document.getElementById("authEmailInput").value.trim();
-                    const password = document.getElementById("authPasswordInput").value;
-                    authErrorMsg.classList.add("hidden");
-                    authSubmitBtn.disabled = true;
-
-                    try {
-                        await signInWithEmailAndPassword(auth, email, password);
-                        showToast("เข้าสู่ระบบเรียบร้อย");
-                        authForm.reset();
-                    } catch (err) {
-                        let msg = "ไม่สามารถเข้าสู่ระบบได้ กรุณาตรวจสอบอีเมลและรหัสผ่าน";
-                        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
-                            msg = "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชีนี้ยังไม่ได้รับอนุญาต";
-                        }
-                        authErrorMsg.textContent = msg;
-                        authErrorMsg.classList.remove("hidden");
-                    } finally {
-                        authSubmitBtn.disabled = false;
-                    }
-                });
-            }
-
-            const logoutBtn = document.getElementById("logoutBtn");
-            if (logoutBtn) {
-                logoutBtn.addEventListener("click", async () => {
-                    if (!auth) return;
-                    await signOut(auth);
-                    closeMembersModal();
-                    showToast("ออกจากระบบแล้ว");
-                });
-            }
-
             const notifBtn = document.getElementById("openNotificationPanelBtn");
             const notifPanel = document.getElementById("notificationPanel");
             notifBtn.addEventListener("click", (e) => {
@@ -1593,6 +1388,30 @@
                 document.querySelectorAll('input[name="memberCheckbox"]').forEach(cb => cb.checked = true);
             });
 
+            // Map Picker Buttons
+            document.getElementById("useCurrentLocationBtn").addEventListener("click", () => {
+                if (!navigator.geolocation) {
+                    showToast("เบราว์เซอร์นี้ไม่รองรับการค้นหาตำแหน่ง");
+                    return;
+                }
+                showToast("กำลังค้นหาตำแหน่งปัจจุบัน...");
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const { latitude, longitude } = pos.coords;
+                        setPickerPin(latitude, longitude);
+                        if (pickerMap) pickerMap.setView([latitude, longitude], 15);
+                        showToast("ปักหมุดตำแหน่งปัจจุบันเรียบร้อย");
+                    },
+                    () => {
+                        showToast("ไม่สามารถเข้าถึงตำแหน่งได้ กรุณาอนุญาตการเข้าถึงตำแหน่งในเบราว์เซอร์");
+                    }
+                );
+            });
+
+            document.getElementById("clearMapPinBtn").addEventListener("click", () => {
+                clearPickerPin();
+            });
+
             document.getElementById("eventFileInput").addEventListener("change", (e) => {
                 const files = Array.from(e.target.files || []);
                 files.forEach(file => {
@@ -1628,6 +1447,8 @@
                     time: document.getElementById("eventTimeInput").value,
                     category: document.getElementById("eventCategoryInput").value,
                     location: document.getElementById("eventLocationInput").value.trim(),
+                    lat: document.getElementById("eventLatInput").value ? Number(document.getElementById("eventLatInput").value) : null,
+                    lng: document.getElementById("eventLngInput").value ? Number(document.getElementById("eventLngInput").value) : null,
                     reminder: document.getElementById("eventReminderInput").value,
                     description: document.getElementById("eventDescInput").value.trim(),
                     memberIds,
@@ -1677,53 +1498,6 @@
                 showToast("เพิ่มสมาชิกเรียบร้อย");
             });
 
-            // Add / Edit Category Form
-            document.getElementById("cancelEditCategoryBtn").addEventListener("click", () => {
-                document.getElementById("editCategoryIdInput").value = "";
-                document.getElementById("newCategoryName").value = "";
-                document.getElementById("saveCategoryBtn").textContent = "เพิ่ม";
-                document.getElementById("cancelEditCategoryBtn").classList.add("hidden");
-            });
-
-            document.getElementById("addCategoryForm").addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const editId = document.getElementById("editCategoryIdInput").value.trim();
-                const label = document.getElementById("newCategoryName").value.trim();
-                const text = document.getElementById("newCategoryColor").value;
-                const icon = document.getElementById("newCategoryIcon").value;
-                if (!label) return;
-
-                const catData = { label, text, bg: hexToLightBg(text), icon };
-
-                try {
-                    if (state.useFirebase && db) {
-                        if (editId) {
-                            await setDoc(doc(db, "artifacts", appId, "public", "data", "family_categories", editId), catData, { merge: true });
-                        } else {
-                            await addDoc(collection(db, "artifacts", appId, "public", "data", "family_categories"), catData);
-                        }
-                    } else {
-                        if (editId) {
-                            const idx = state.categories.findIndex(x => x.id === editId);
-                            if (idx > -1) state.categories[idx] = { id: editId, ...catData };
-                        } else {
-                            state.categories.push({ id: "cat_" + Date.now(), ...catData });
-                        }
-                        renderCategorySelects();
-                        renderCategoriesListInModal();
-                        renderAll();
-                    }
-                    document.getElementById("editCategoryIdInput").value = "";
-                    document.getElementById("newCategoryName").value = "";
-                    document.getElementById("saveCategoryBtn").textContent = "เพิ่ม";
-                    document.getElementById("cancelEditCategoryBtn").classList.add("hidden");
-                    showToast(editId ? "แก้ไขหมวดหมู่เรียบร้อย" : "เพิ่มหมวดหมู่เรียบร้อย");
-                } catch (err) {
-                    console.error("Save category error:", err);
-                    showToast("เกิดข้อผิดพลาดในการบันทึกหมวดหมู่");
-                }
-            });
-
             window.addEventListener("resize", () => {
                 if (state.viewMode === "month") renderCalendarGrid();
             });
@@ -1762,6 +1536,8 @@
                     time: "18:30",
                     category: "general",
                     location: "บ้านสวนอาหาร",
+                    lat: 13.7563,
+                    lng: 100.5018,
                     reminder: "60",
                     description: "ฉลองวันหยุดสุดสัปดาห์ จองโต๊ะไว้ชื่อคุณพ่อแล้ว",
                     memberIds: ["all"],
@@ -1775,6 +1551,8 @@
                     time: "09:00",
                     category: "health",
                     location: "โรงพยาบาลสมิติเวช",
+                    lat: null,
+                    lng: null,
                     reminder: "1440",
                     description: "งดน้ำและอาหารหลังเที่ยงคืน นำบัตรนัดและผลตรวจเดิมไปด้วย",
                     memberIds: ["m_mom", "m_dad"],
@@ -1788,6 +1566,8 @@
                     time: "19:00",
                     category: "birthday",
                     location: "บ้านของเรา",
+                    lat: null,
+                    lng: null,
                     reminder: "1440",
                     description: "อย่าลืมสั่งเค้กสตรอว์เบอร์รีและเตรียมของขวัญ",
                     memberIds: ["all"],
@@ -2012,7 +1792,7 @@
             }
 
             sorted.forEach(ev => {
-                const cat = CATEGORIES[ev.category] || state.categories[0] || DEFAULT_CATEGORIES[4];
+                const cat = CATEGORIES[ev.category] || CATEGORIES.general;
                 const color = getEventPrimaryColor(ev);
                 const [y, m, d] = ev.startDate.split("-").map(Number);
                 const dayName = THAI_DAYS_FULL[new Date(y, m - 1, d).getDay()];
@@ -2027,7 +1807,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 flex-wrap mb-1">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display font-medium" style="background-color:${cat.bg};color:${cat.text}">
-                                <i data-lucide="${cat.icon || "tag"}" class="w-3 h-3"></i>${escapeHtml(cat.label)}
+                                <i data-lucide="${cat.icon}" class="w-3 h-3"></i>${cat.label}
                             </span>
                             ${ev.reminder && ev.reminder !== "none" ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display bg-amber-50 text-amber-700"><i data-lucide="bell" class="w-3 h-3"></i>${REMINDER_LABELS[ev.reminder] || ""}</span>` : ""}
                             ${ev.attachments && ev.attachments.length > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display bg-sand/70 text-stone-600"><i data-lucide="paperclip" class="w-3 h-3"></i>${ev.attachments.length}</span>` : ""}
@@ -2047,7 +1827,6 @@
             const modal = document.getElementById("eventModal");
             const form = document.getElementById("eventForm");
             form.reset();
-            renderCategorySelects();
 
             const membersContainer = document.getElementById("eventMembersCheckboxes");
             membersContainer.innerHTML = "";
@@ -2074,7 +1853,7 @@
                 document.getElementById("eventStartDateInput").value = existing.startDate || "";
                 document.getElementById("eventEndDateInput").value = existing.endDate || existing.startDate || "";
                 document.getElementById("eventTimeInput").value = existing.time || "";
-                document.getElementById("eventCategoryInput").value = existing.category || (state.categories[0]?.id || "general");
+                document.getElementById("eventCategoryInput").value = existing.category || "general";
                 document.getElementById("eventLocationInput").value = existing.location || "";
                 document.getElementById("eventReminderInput").value = existing.reminder || "none";
                 document.getElementById("eventDescInput").value = existing.description || "";
@@ -2094,12 +1873,89 @@
             modal.classList.remove("hidden");
             modal.classList.add("flex");
             lucide.createIcons();
+
+            const initLat = existing && existing.lat !== null && existing.lat !== undefined ? existing.lat : null;
+            const initLng = existing && existing.lng !== null && existing.lng !== undefined ? existing.lng : null;
+            setTimeout(() => initPickerMap(initLat, initLng), 120);
         }
 
         function closeEventModal() {
             const modal = document.getElementById("eventModal");
             modal.classList.add("hidden");
             modal.classList.remove("flex");
+        }
+
+        function setPickerPin(lat, lng) {
+            document.getElementById("eventLatInput").value = lat.toFixed(6);
+            document.getElementById("eventLngInput").value = lng.toFixed(6);
+            document.getElementById("eventMapCoordsText").textContent = `ปักหมุดแล้ว: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            document.getElementById("clearMapPinBtn").classList.remove("hidden");
+
+            if (pickerMap) {
+                if (pickerMarker) {
+                    pickerMarker.setLatLng([lat, lng]);
+                } else {
+                    pickerMarker = L.marker([lat, lng]).addTo(pickerMap);
+                }
+            }
+        }
+
+        function clearPickerPin() {
+            document.getElementById("eventLatInput").value = "";
+            document.getElementById("eventLngInput").value = "";
+            document.getElementById("eventMapCoordsText").textContent = "คลิกบนแผนที่เพื่อมาร์คจุดสถานที่";
+            document.getElementById("clearMapPinBtn").classList.add("hidden");
+            if (pickerMarker && pickerMap) {
+                pickerMap.removeLayer(pickerMarker);
+                pickerMarker = null;
+            }
+        }
+
+        function initPickerMap(initialLat = null, initialLng = null) {
+            if (typeof L === "undefined") return;
+            const defaultCenter = [13.7563, 100.5018];
+            const hasInit = initialLat !== null && initialLng !== null;
+            const center = hasInit ? [Number(initialLat), Number(initialLng)] : defaultCenter;
+            const zoom = hasInit ? 15 : 6;
+
+            if (!pickerMap) {
+                pickerMap = L.map("eventMapPicker").setView(center, zoom);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    attribution: "&copy; OpenStreetMap"
+                }).addTo(pickerMap);
+
+                pickerMap.on("click", (e) => {
+                    setPickerPin(e.latlng.lat, e.latlng.lng);
+                });
+            } else {
+                pickerMap.setView(center, zoom);
+                pickerMap.invalidateSize();
+            }
+
+            if (hasInit) {
+                setPickerPin(Number(initialLat), Number(initialLng));
+            } else {
+                clearPickerPin();
+            }
+        }
+
+        function initDetailMap(lat, lng) {
+            if (typeof L === "undefined") return;
+            if (!detailMap) {
+                detailMap = L.map("detailMap").setView([lat, lng], 15);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    attribution: "&copy; OpenStreetMap"
+                }).addTo(detailMap);
+                detailMarker = L.marker([lat, lng]).addTo(detailMap);
+            } else {
+                detailMap.setView([lat, lng], 15);
+                if (detailMarker) {
+                    detailMarker.setLatLng([lat, lng]);
+                } else {
+                    detailMarker = L.marker([lat, lng]).addTo(detailMap);
+                }
+                detailMap.invalidateSize();
+            }
         }
 
         window.addEventListener("load", initApp);
