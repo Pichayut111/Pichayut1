@@ -76,6 +76,36 @@
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
 
+    <!-- Login Screen Overlay (Email/Password Auth) -->
+    <div id="loginOverlay" class="fixed inset-0 z-[100] bg-cream flex items-center justify-center p-4">
+        <div class="bg-warmwhite rounded-3xl shadow-card border border-sand w-full max-w-md p-6 sm:p-8 flex flex-col gap-5">
+            <div class="flex flex-col items-center text-center gap-2">
+                <div class="w-14 h-14 rounded-2xl bg-terracotta/15 text-terracotta flex items-center justify-center">
+                    <i data-lucide="calendar-heart" class="w-8 h-8"></i>
+                </div>
+                <h2 class="font-display font-semibold text-2xl text-stone-800">ปฏิทินครอบครัว</h2>
+                <p class="text-sm text-stone-500">กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านที่ได้รับอนุญาต</p>
+            </div>
+
+            <form id="loginForm" class="flex flex-col gap-3.5">
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-1">อีเมล</label>
+                    <input type="email" id="loginEmailInput" required placeholder="example@gmail.com" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-stone-700 mb-1">รหัสผ่าน</label>
+                    <input type="password" id="loginPasswordInput" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
+                </div>
+                <p id="loginErrorText" class="hidden text-xs text-rose-600 font-display bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                <button type="submit" id="loginSubmitBtn" class="mt-1 w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display font-medium text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>เข้าสู่ระบบ</span>
+                </button>
+            </form>
+            <p class="text-[11px] text-center text-stone-400 font-display">สำหรับสมาชิกในครอบครัวเท่านั้น หากยังไม่มีบัญชีกรุณาติดต่อผู้ดูแลบ้าน</p>
+        </div>
+    </div>
+
     <!-- Top Navigation Bar -->
     <header class="bg-warmwhite border-b border-sand sticky top-0 z-30 shadow-soft">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
@@ -498,6 +528,15 @@
                 <div id="membersListContainer" class="flex flex-col gap-2">
                     <!-- Rendered dynamically -->
                 </div>
+
+                <!-- Logout Button -->
+                <div class="pt-4 mt-2 border-t border-sand flex items-center justify-between gap-2">
+                    <span id="currentUserEmailText" class="text-xs text-stone-500 truncate"></span>
+                    <button type="button" id="logoutBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-display text-xs font-medium shrink-0 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -581,7 +620,7 @@
     <!-- Firebase & App Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
@@ -687,20 +726,51 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                const loginOverlay = document.getElementById("loginOverlay");
+                const loginForm = document.getElementById("loginForm");
+                const loginErrorText = document.getElementById("loginErrorText");
+                const loginSubmitBtn = document.getElementById("loginSubmitBtn");
 
-                state.user = auth.currentUser;
-                if (state.user) {
-                    state.useFirebase = true;
-                    updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
-                    subscribeToFirestore();
-                }
+                loginForm.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    loginErrorText.classList.add("hidden");
+                    loginSubmitBtn.disabled = true;
+                    const email = document.getElementById("loginEmailInput").value.trim();
+                    const password = document.getElementById("loginPasswordInput").value;
+                    try {
+                        await signInWithEmailAndPassword(auth, email, password);
+                    } catch (err) {
+                        loginErrorText.textContent = "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+                        loginErrorText.classList.remove("hidden");
+                    } finally {
+                        loginSubmitBtn.disabled = false;
+                    }
+                });
+
+                document.getElementById("logoutBtn").addEventListener("click", async () => {
+                    await signOut(auth);
+                    closeMembersModal();
+                    showToast("ออกจากระบบเรียบร้อย");
+                });
+
+                onAuthStateChanged(auth, (user) => {
+                    state.user = user;
+                    if (user) {
+                        state.useFirebase = true;
+                        loginOverlay.classList.add("hidden");
+                        document.getElementById("currentUserEmailText").textContent = user.email || "";
+                        updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
+                        subscribeToFirestore();
+                    } else {
+                        state.useFirebase = false;
+                        loginOverlay.classList.remove("hidden");
+                        document.getElementById("currentUserEmailText").textContent = "";
+                        updateSyncStatus("กรุณาเข้าสู่ระบบ", false);
+                    }
+                });
             } catch (err) {
                 console.error("Firebase init failed, using in-memory demo mode:", err);
+                document.getElementById("loginOverlay").classList.add("hidden");
                 loadSampleData();
             }
 
