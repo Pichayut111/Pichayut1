@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ปฏิทินครอบครัว (Family Calendar)</title>
-    <!-- PWA Meta & Manifest -->
+    <!-- PWA Meta Tags -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#D97757">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,15 +13,12 @@
     <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2693/2693507.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Kanit & Sarabun for warm, readable Thai UI -->
+    <!-- Google Fonts: Kanit & Sarabun -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Leaflet Map (Free, No API Key Required) -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -52,27 +49,13 @@
             color: #3D352E;
             -webkit-tap-highlight-color: transparent;
         }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D8D0C5;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #C4B9AA;
-        }
-        .calendar-cell {
-            min-height: 112px;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D8D0C5; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C4B9AA; }
+        .calendar-cell { min-height: 112px; }
         @media (max-width: 768px) {
-            .calendar-cell {
-                min-height: 76px;
-            }
+            .calendar-cell { min-height: 76px; }
         }
         .modal-backdrop {
             backdrop-filter: blur(4px);
@@ -82,7 +65,7 @@
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- Login Screen Overlay (Strict Email/Password Auth Only) -->
+    <!-- Login Overlay -->
     <div id="loginOverlay" class="fixed inset-0 z-[100] bg-cream flex items-center justify-center p-4">
         <div class="bg-warmwhite rounded-3xl shadow-card border border-sand w-full max-w-md p-6 sm:p-8 flex flex-col gap-5">
             <div class="flex flex-col items-center text-center gap-2">
@@ -90,28 +73,23 @@
                     <i data-lucide="calendar-heart" class="w-8 h-8"></i>
                 </div>
                 <h2 class="font-display font-semibold text-2xl text-stone-800">ปฏิทินครอบครัว</h2>
-                <p class="text-sm text-stone-500">กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านที่ได้รับอนุญาต</p>
+                <p class="text-sm text-stone-500">เข้าสู่ระบบด้วยอีเมลที่ได้รับอนุญาตเพื่อดูและจัดการกิจกรรม</p>
             </div>
 
-            <form id="loginForm" class="flex flex-col gap-3.5">
+            <form id="loginForm" class="flex flex-col gap-3">
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1">อีเมล</label>
-                    <input type="email" id="loginEmailInput" required placeholder="example@gmail.com" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
+                    <input type="email" id="loginEmailInput" required placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1">รหัสผ่าน</label>
                     <input type="password" id="loginPasswordInput" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
                 </div>
-                <p id="loginErrorText" class="hidden text-xs text-rose-600 font-display bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
-                <button type="submit" id="loginSubmitBtn" class="mt-1 w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display font-medium text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2">
-                    <i data-lucide="log-in" class="w-4 h-4"></i>
-                    <span>เข้าสู่ระบบ</span>
+                <p id="loginErrorText" class="text-xs text-rose-600 hidden"></p>
+                <button type="submit" id="loginSubmitBtn" class="mt-1 w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display font-medium text-sm shadow-sm transition active:scale-[0.99]">
+                    เข้าสู่ระบบ
                 </button>
             </form>
-
-            <div class="pt-3 border-t border-sand">
-                <p class="text-[11px] text-center text-stone-400 font-display">สำหรับสมาชิกในครอบครัวเท่านั้น หากยังไม่มีบัญชีกรุณาติดต่อผู้ดูแลบ้าน</p>
-            </div>
         </div>
     </div>
 
@@ -129,8 +107,8 @@
                         <i data-lucide="pencil" class="w-3.5 h-3.5 text-stone-400 group-hover:text-terracotta transition shrink-0"></i>
                     </button>
                     <p id="calendarSubtitleText" class="text-xs text-stone-500 hidden sm:flex items-center gap-1.5 truncate">
-                        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0"></span>
-                        <span id="syncStatusText" class="truncate">กรุณาเข้าสู่ระบบ</span>
+                        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                        <span id="syncStatusText" class="truncate">ซิงก์ข้อมูลแบบเรียลไทม์</span>
                     </p>
                 </div>
             </div>
@@ -144,8 +122,8 @@
                         <span id="notificationBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-display font-bold flex items-center justify-center shadow-sm">0</span>
                     </button>
 
-                    <!-- Notification Center Dropdown Panel -->
-                    <div id="notificationPanel" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-auto sm:mt-2 w-[calc(100vw-1.5rem)] sm:w-[360px] max-w-[360px] bg-warmwhite rounded-3xl shadow-card border border-sand overflow-hidden z-50">
+                    <!-- Notification Center Dropdown Panel (Responsive for mobile) -->
+                    <div id="notificationPanel" class="hidden fixed left-3 right-3 top-16 sm:top-auto sm:left-auto sm:right-0 sm:absolute sm:mt-2 w-[calc(100vw-1.5rem)] sm:w-[360px] max-w-[360px] mx-auto sm:mx-0 bg-warmwhite rounded-3xl shadow-card border border-sand overflow-hidden z-50">
                         <div class="px-4 py-3 bg-cream/80 border-b border-sand flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 <i data-lucide="bell-ring" class="w-4 h-4 text-terracotta shrink-0"></i>
@@ -154,21 +132,23 @@
                             <button id="markAllReadBtn" class="text-xs font-display text-terracotta hover:underline shrink-0">รับทราบทั้งหมด</button>
                         </div>
 
-                        <div class="px-3.5 py-2.5 bg-sand/30 border-b border-sand flex items-center justify-between flex-wrap gap-1.5 text-xs">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <button id="toggleSoundBtn" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-sand text-stone-700 hover:bg-cream transition whitespace-nowrap" title="เปิด/ปิดเสียงแจ้งเตือน">
-                                    <i data-lucide="volume-2" id="soundIcon" class="w-3.5 h-3.5 text-sage shrink-0"></i>
+                        <!-- Notification Settings Bar -->
+                        <div class="px-3 py-2.5 bg-sand/30 border-b border-sand flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button id="toggleSoundBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sand text-stone-700 hover:bg-cream transition">
+                                    <i data-lucide="volume-2" id="soundIcon" class="w-3.5 h-3.5 text-sage"></i>
                                     <span id="soundLabel">เสียง: เปิด</span>
                                 </button>
-                                <button id="toggleBrowserNotifBtn" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-sand text-stone-700 hover:bg-cream transition whitespace-nowrap" title="เปิด/ปิดการแจ้งเตือนเบราว์เซอร์">
-                                    <i data-lucide="monitor-smartphone" class="w-3.5 h-3.5 text-stone-500 shrink-0"></i>
+                                <button id="toggleBrowserNotifBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sand text-stone-700 hover:bg-cream transition">
+                                    <i data-lucide="monitor-smartphone" class="w-3.5 h-3.5 text-stone-500"></i>
                                     <span id="browserNotifLabel">เบราว์เซอร์: ปิด</span>
                                 </button>
                             </div>
-                            <button id="testNotifBtn" class="text-terracotta font-display font-medium hover:underline shrink-0 px-1">ทดสอบ</button>
+                            <button id="testNotifBtn" class="text-terracotta font-display font-medium hover:underline shrink-0">ทดสอบ</button>
                         </div>
 
-                        <div id="notificationList" class="max-h-[340px] overflow-y-auto p-3 flex flex-col gap-2"></div>
+                        <!-- Notification Items List -->
+                        <div id="notificationList" class="max-h-[60vh] sm:max-h-[340px] overflow-y-auto p-3 flex flex-col gap-2"></div>
                     </div>
                 </div>
 
@@ -190,6 +170,7 @@
         <!-- Controls Bar -->
         <section class="bg-warmwhite rounded-3xl p-4 sm:p-5 shadow-soft border border-sand/80 flex flex-col gap-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- Month Selector -->
                 <div class="flex items-center justify-between md:justify-start gap-2 sm:gap-3">
                     <div class="flex items-center gap-1.5">
                         <button id="prevMonthBtn" class="p-2 rounded-xl hover:bg-sand/70 text-stone-600 transition" title="เดือนก่อนหน้า">
@@ -207,6 +188,7 @@
                     </button>
                 </div>
 
+                <!-- Summary Badge & View Switcher -->
                 <div class="flex items-center justify-between md:justify-end gap-3 flex-wrap">
                     <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream border border-sand text-sm text-stone-600">
                         <i data-lucide="sparkles" class="w-4 h-4 text-terracotta"></i>
@@ -220,7 +202,7 @@
                         </button>
                         <button id="viewAgendaBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition text-stone-600 hover:text-stone-800">
                             <i data-lucide="list-todo" class="w-4 h-4"></i>
-                            <span>รายการ</span>
+                            <span>รายการวันนี้</span>
                         </button>
                     </div>
                 </div>
@@ -234,7 +216,9 @@
                 </div>
 
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
-                    <select id="categoryFilter" class="px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm text-stone-700 outline-none focus:border-terracotta cursor-pointer"></select>
+                    <select id="categoryFilter" class="px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm text-stone-700 outline-none focus:border-terracotta cursor-pointer">
+                        <option value="all">ทุกหมวดหมู่</option>
+                    </select>
                     <div id="memberFilterContainer" class="flex items-center gap-1.5 shrink-0"></div>
                 </div>
             </div>
@@ -254,12 +238,34 @@
             <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-sand/70"></div>
         </section>
 
-        <!-- Agenda / List View Container -->
+        <!-- Agenda / Today's Reminders View Container -->
         <section id="agendaViewContainer" class="hidden flex-col gap-4">
             <div id="agendaList" class="flex flex-col gap-3"></div>
         </section>
 
     </main>
+
+    <!-- Day Events Popup Modal (shown when clicking anywhere on a calendar date cell) -->
+    <div id="dayModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-warmwhite rounded-3xl shadow-card w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden border border-sand">
+            <div class="px-6 py-4 border-b border-sand flex items-center justify-between bg-cream/60">
+                <div>
+                    <p class="text-[11px] font-display text-stone-500">รายการแจ้งเตือนและกิจกรรม</p>
+                    <h3 id="dayModalTitle" class="font-display font-semibold text-lg text-stone-800">วันที่</h3>
+                </div>
+                <button id="closeDayModalBtn" class="p-2 rounded-xl hover:bg-sand text-stone-500 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="dayModalList" class="p-5 overflow-y-auto flex-1 flex flex-col gap-2.5"></div>
+            <div class="px-5 py-3.5 bg-cream/60 border-t border-sand flex justify-end">
+                <button id="dayModalAddBtn" class="w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>เพิ่มกิจกรรมในวันนี้</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Event Add/Edit Modal -->
     <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
@@ -272,12 +278,10 @@
             </div>
             <form id="eventForm" class="p-6 overflow-y-auto flex-1 flex flex-col gap-4">
                 <input type="hidden" id="eventIdInput">
-
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1">หัวข้อกิจกรรม <span class="text-terracotta">*</span></label>
                     <input type="text" id="eventTitleInput" required placeholder="เช่น พาคุณแม่ไปหาหมอ, ทริปเที่ยวเชียงใหม่" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1">วันที่เริ่มต้น <span class="text-terracotta">*</span></label>
@@ -292,7 +296,6 @@
                         <input type="time" id="eventTimeInput" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
                     </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-medium text-stone-700 mb-1">หมวดหมู่</label>
@@ -303,30 +306,6 @@
                         <input type="text" id="eventLocationInput" placeholder="เช่น โรงพยาบาล, ร้านอาหาร..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
                     </div>
                 </div>
-
-                <!-- Map Picker -->
-                <div class="flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <label class="text-sm font-medium text-stone-700 flex items-center gap-1.5">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-sage"></i>
-                            <span>ปักหมุดสถานที่บนแผนที่ (ไม่บังคับ)</span>
-                        </label>
-                        <div class="flex items-center gap-2">
-                            <button type="button" id="useCurrentLocationBtn" class="text-xs font-display text-sage hover:underline flex items-center gap-1">
-                                <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
-                                <span>ตำแหน่งปัจจุบัน</span>
-                            </button>
-                            <button type="button" id="clearMapPinBtn" class="hidden text-xs font-display text-rose-500 hover:underline">
-                                ล้างหมุด
-                            </button>
-                        </div>
-                    </div>
-                    <div id="eventMapPicker" class="w-full h-48 rounded-2xl border border-sand overflow-hidden bg-cream z-0"></div>
-                    <p id="eventMapCoordsText" class="text-[11px] text-stone-400 font-display">คลิกบนแผนที่เพื่อมาร์คจุดสถานที่</p>
-                    <input type="hidden" id="eventLatInput">
-                    <input type="hidden" id="eventLngInput">
-                </div>
-
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1 flex items-center gap-1.5">
                         <i data-lucide="bell" class="w-4 h-4 text-terracotta"></i>
@@ -342,7 +321,6 @@
                         <option value="2880">ล่วงหน้า 2 วัน</option>
                     </select>
                 </div>
-
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-sm font-medium text-stone-700">สมาชิกในครอบครัวที่เกี่ยวข้อง</label>
@@ -350,27 +328,22 @@
                     </div>
                     <div id="eventMembersCheckboxes" class="flex flex-wrap gap-2"></div>
                 </div>
-
                 <div>
                     <label class="block text-sm font-medium text-stone-700 mb-1">รายละเอียดเพิ่มเติม</label>
                     <textarea id="eventDescInput" rows="3" placeholder="จดบันทึกสิ่งที่ต้องเตรียม, รายละเอียดนัดหมาย..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm resize-none"></textarea>
                 </div>
-
                 <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1.5">แนบรูปภาพ หรือไฟล์เอกสาร (PDF, รูปใบเสร็จ, บัตรนัด)</label>
+                    <label class="block text-sm font-medium text-stone-700 mb-1.5">แนบรูปภาพ หรือไฟล์เอกสาร</label>
                     <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-stone-300 rounded-2xl bg-cream/60 hover:bg-cream cursor-pointer transition">
                         <i data-lucide="upload-cloud" class="w-7 h-7 text-terracotta mb-1"></i>
                         <span class="text-sm font-medium text-stone-700">คลิกเพื่อเลือกรูปภาพหรือไฟล์</span>
-                        <span class="text-xs text-stone-400 mt-0.5">รูปภาพจะถูกย่อขนาดอัตโนมัติ (สูงสุด ~600KB/ไฟล์ สำหรับ Firestore) • ไฟล์อื่นไม่เกิน 600KB</span>
+                        <span class="text-xs text-stone-400 mt-0.5 text-center">รูปภาพจะถูกบีบอัดอัตโนมัติ (ไฟล์เอกสารแนะนำไม่เกิน 600KB)</span>
                         <input id="eventFileInput" type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt" class="hidden">
                     </label>
                     <div id="formAttachmentsPreview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-3"></div>
                 </div>
-
                 <div class="pt-3 border-t border-sand flex items-center justify-end gap-3 mt-1">
-                    <button type="button" id="cancelEventBtn" class="px-5 py-2.5 rounded-xl border border-stone-200 hover:bg-sand/60 text-stone-600 font-display text-sm font-medium transition">
-                        ยกเลิก
-                    </button>
+                    <button type="button" id="cancelEventBtn" class="px-5 py-2.5 rounded-xl border border-stone-200 hover:bg-sand/60 text-stone-600 font-display text-sm font-medium transition">ยกเลิก</button>
                     <button type="submit" id="saveEventBtn" class="px-6 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shadow-sm transition flex items-center gap-2">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         <span>บันทึกกิจกรรม</span>
@@ -386,9 +359,7 @@
             <div id="detailColorBand" class="h-3 w-full bg-terracotta"></div>
             <div class="px-6 py-4 flex items-start justify-between gap-4 border-b border-sand/70">
                 <div>
-                    <div id="detailCategoryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-display font-medium bg-cream text-stone-600 mb-2">
-                        หมวดหมู่
-                    </div>
+                    <div id="detailCategoryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-display font-medium bg-cream text-stone-600 mb-2">หมวดหมู่</div>
                     <h3 id="detailTitle" class="font-display font-semibold text-xl text-stone-800">หัวข้อกิจกรรม</h3>
                 </div>
                 <button id="closeDetailModalBtn" class="p-2 rounded-xl hover:bg-sand text-stone-500 transition shrink-0">
@@ -406,16 +377,7 @@
                 </div>
                 <div id="detailLocationRow" class="flex items-start gap-3 text-stone-700 hidden">
                     <i data-lucide="map-pin" class="w-5 h-5 text-sage shrink-0 mt-0.5"></i>
-                    <div class="flex-1 min-w-0">
-                        <div id="detailLocation" class="text-sm">สถานที่</div>
-                        <div id="detailMapContainer" class="hidden mt-2 flex flex-col gap-2">
-                            <div id="detailMap" class="w-full h-44 rounded-2xl border border-sand overflow-hidden bg-cream z-0"></div>
-                            <a id="detailOpenGoogleMapsBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage/15 hover:bg-sage/25 text-sage font-display text-xs font-medium transition w-fit">
-                                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
-                                <span>เปิดนำทางใน Google Maps</span>
-                            </a>
-                        </div>
-                    </div>
+                    <div id="detailLocation" class="text-sm">สถานที่</div>
                 </div>
                 <div class="flex items-start gap-3">
                     <i data-lucide="users" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
@@ -423,6 +385,17 @@
                 </div>
                 <div id="detailDescRow" class="bg-cream rounded-2xl p-4 border border-sand hidden">
                     <p id="detailDesc" class="text-sm text-stone-700 whitespace-pre-line leading-relaxed"></p>
+                </div>
+                <!-- Export to Phone / Google Calendar -->
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" id="downloadIcsBtn" class="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sand/70 hover:bg-sand text-stone-700 font-display text-xs font-medium transition">
+                        <i data-lucide="calendar-plus" class="w-4 h-4 text-terracotta"></i>
+                        <span>ปฏิทินมือถือ (.ics)</span>
+                    </button>
+                    <a id="googleCalLinkBtn" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-display text-xs font-medium transition">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span>Google Cal</span>
+                    </a>
                 </div>
                 <div id="detailAttachmentsRow" class="hidden">
                     <h4 class="font-display text-sm font-medium text-stone-700 mb-2 flex items-center gap-1.5">
@@ -437,20 +410,10 @@
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span>ลบกิจกรรม</span>
                 </button>
-                <div class="flex items-center gap-2 flex-wrap justify-end">
-                    <button id="downloadIcsBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-sand hover:bg-sand/50 text-stone-700 font-display text-xs sm:text-sm font-medium transition" title="ดาวน์โหลดไฟล์ .ics เพื่อนำเข้าปฏิทิน iPhone / Android พร้อมการแจ้งเตือน">
-                        <i data-lucide="calendar-plus" class="w-4 h-4 text-sage"></i>
-                        <span class="hidden sm:inline">ปฏิทินมือถือ</span>
-                    </button>
-                    <a id="addToGoogleCalBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-sand hover:bg-sand/50 text-stone-700 font-display text-xs sm:text-sm font-medium transition" title="เปิดเพิ่มลง Google Calendar">
-                        <i data-lucide="external-link" class="w-4 h-4 text-sky-600"></i>
-                        <span class="hidden sm:inline">Google Cal</span>
-                    </a>
-                    <button id="editEventBtn" class="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium transition shadow-sm">
-                        <i data-lucide="pencil" class="w-4 h-4"></i>
-                        <span>แก้ไขข้อมูล</span>
-                    </button>
-                </div>
+                <button id="editEventBtn" class="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium transition shadow-sm">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                    <span>แก้ไขข้อมูล</span>
+                </button>
             </div>
         </div>
     </div>
@@ -466,14 +429,13 @@
             </div>
             <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
                 <!-- Account Info & Logout -->
-                <div class="p-3.5 rounded-2xl bg-cream/80 border border-sand flex items-center justify-between gap-3">
+                <div class="p-3.5 rounded-2xl bg-sand/40 border border-sand flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-display text-stone-500">บัญชีที่เข้าสู่ระบบ</p>
-                        <p id="currentUserEmailText" class="font-display font-medium text-xs text-stone-800 truncate">-</p>
+                        <p class="text-[11px] font-display text-stone-500">บัญชีที่ใช้งานอยู่</p>
+                        <p id="currentUserEmailText" class="font-display font-medium text-xs text-stone-800 truncate">โหมดทดลองใช้งาน</p>
                     </div>
-                    <button type="button" id="logoutBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-xs font-display font-medium text-rose-600 shrink-0 transition flex items-center gap-1">
-                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                        <span>ออกจากระบบ</span>
+                    <button type="button" id="logoutBtn" class="px-3 py-1.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-xs font-display font-medium text-rose-600 shrink-0 transition">
+                        ออกจากระบบ
                     </button>
                 </div>
 
@@ -494,10 +456,8 @@
                     <h4 class="font-display text-sm font-medium text-stone-700">สมาชิกในครอบครัว</h4>
                     <form id="addMemberForm" class="flex gap-2 items-center">
                         <input type="color" id="newMemberColor" value="#E07A5F" class="w-10 h-10 rounded-xl border border-sand cursor-pointer p-0.5 bg-white shrink-0">
-                        <input type="text" id="newMemberName" required placeholder="ชื่อสมาชิก เช่น คุณพ่อ, น้องมายด์" class="flex-1 px-3.5 py-2 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-sage hover:opacity-90 text-white font-display text-sm font-medium shrink-0 transition">
-                            เพิ่ม
-                        </button>
+                        <input type="text" id="newMemberName" required placeholder="ชื่อสมาชิก เช่น คุณพ่อ" class="flex-1 px-3.5 py-2 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-sage hover:opacity-90 text-white font-display text-sm font-medium shrink-0 transition">เพิ่ม</button>
                     </form>
                     <div id="membersListContainer" class="flex flex-col gap-2 mt-1"></div>
                 </div>
@@ -505,26 +465,10 @@
                 <!-- Categories Management -->
                 <div class="flex flex-col gap-2 pt-3 border-t border-sand">
                     <h4 class="font-display text-sm font-medium text-stone-700">หมวดหมู่กิจกรรม</h4>
-                    <form id="categoryForm" class="flex flex-col gap-2">
-                        <input type="hidden" id="editCategoryIdInput">
-                        <div class="flex gap-2 items-center">
-                            <input type="color" id="newCategoryColor" value="#D97757" class="w-10 h-10 rounded-xl border border-sand cursor-pointer p-0.5 bg-white shrink-0">
-                            <select id="newCategoryIcon" class="px-2 py-2 rounded-xl bg-cream border border-sand text-xs outline-none focus:border-terracotta">
-                                <option value="calendar">📅 ทั่วไป</option>
-                                <option value="plane">✈️ ท่องเที่ยว</option>
-                                <option value="stethoscope">🩺 สุขภาพ</option>
-                                <option value="briefcase">💼 งาน/เรียน</option>
-                                <option value="cake">🎂 ฉลอง</option>
-                                <option value="heart">❤️ ครอบครัว</option>
-                                <option value="utensils">🍽️ อาหาร</option>
-                                <option value="shopping-bag">🛍️ ช้อปปิ้ง</option>
-                            </select>
-                            <input type="text" id="newCategoryLabel" required placeholder="ชื่อหมวดหมู่" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
-                        </div>
-                        <div class="flex justify-end gap-2">
-                            <button type="button" id="cancelEditCategoryBtn" class="hidden px-3 py-1.5 rounded-xl border border-stone-200 hover:bg-sand/60 text-stone-600 font-display text-xs transition">ยกเลิก</button>
-                            <button type="submit" id="saveCategoryBtn" class="px-4 py-1.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-xs font-medium transition">เพิ่ม</button>
-                        </div>
+                    <form id="categoryForm" class="flex gap-2 items-center">
+                        <input type="color" id="newCategoryColor" value="#0369A1" class="w-10 h-10 rounded-xl border border-sand cursor-pointer p-0.5 bg-white shrink-0">
+                        <input type="text" id="newCategoryLabel" required placeholder="ชื่อหมวดหมู่ใหม่..." class="flex-1 px-3.5 py-2 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-sm">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shrink-0 transition">เพิ่ม</button>
                     </form>
                     <div id="categoriesListContainer" class="flex flex-col gap-2 mt-1"></div>
                 </div>
@@ -554,16 +498,10 @@
                     <input type="text" id="customSubtitleInput" maxlength="80" placeholder="เช่น ตารางกิจกรรมและเรื่องราวของเรา" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand focus:border-terracotta focus:ring-2 focus:ring-terracotta/15 outline-none text-sm">
                 </div>
                 <div class="pt-2 border-t border-sand flex items-center justify-between gap-2">
-                    <button type="button" id="resetTitleBtn" class="text-xs font-display text-stone-500 hover:text-terracotta transition underline">
-                        รีเซ็ตชื่อเริ่มต้น
-                    </button>
+                    <button type="button" id="resetTitleBtn" class="text-xs font-display text-stone-500 hover:text-terracotta transition underline">รีเซ็ตชื่อเริ่มต้น</button>
                     <div class="flex items-center gap-2">
-                        <button type="button" id="cancelTitleBtn" class="px-4 py-2 rounded-xl border border-stone-200 hover:bg-sand/60 text-stone-600 font-display text-sm font-medium transition">
-                            ยกเลิก
-                        </button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shadow-sm transition">
-                            บันทึกชื่อ
-                        </button>
+                        <button type="button" id="cancelTitleBtn" class="px-4 py-2 rounded-xl border border-stone-200 hover:bg-sand/60 text-stone-600 font-display text-sm font-medium transition">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-display text-sm font-medium shadow-sm transition">บันทึกชื่อ</button>
                     </div>
                 </div>
             </form>
@@ -603,9 +541,9 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 z-[80] hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-stone-800 text-white text-sm font-display shadow-xl transition-all">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastText">บันทึกเรียบร้อย</span>
+    <div id="toast" class="fixed bottom-5 right-5 z-[80] hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-stone-800 text-white text-sm font-display shadow-xl transition-all max-w-[90vw]">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toastText" class="truncate">บันทึกเรียบร้อย</span>
     </div>
 
     <!-- Firebase & App Logic -->
@@ -614,19 +552,16 @@
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const THAI_MONTHS = [
-            "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
-            "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
-        ];
-        const THAI_DAYS_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+        const THAI_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+        const THAI_DAYS_FULL = ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
 
-        const DEFAULT_CATEGORIES = [
-            { id: "general", label: "ทั่วไป", color: "#78716C", icon: "calendar" },
-            { id: "travel", label: "ท่องเที่ยว", color: "#0369A1", icon: "plane" },
-            { id: "health", label: "นัดหมอ / สุขภาพ", color: "#B91C1C", icon: "stethoscope" },
-            { id: "school", label: "โรงเรียน / งาน", color: "#B45309", icon: "briefcase" },
-            { id: "birthday", label: "วันเกิด / ฉลอง", color: "#BE185D", icon: "cake" }
-        ];
+        const DEFAULT_CATEGORIES = {
+            travel: { label: "ท่องเที่ยว", bg: "#E0F2FE", text: "#0369A1", icon: "plane" },
+            health: { label: "นัดหมอ / สุขภาพ", bg: "#FEE2E2", text: "#B91C1C", icon: "stethoscope" },
+            school: { label: "โรงเรียน / งาน", bg: "#FEF3C7", text: "#B45309", icon: "briefcase" },
+            birthday: { label: "วันเกิด / ฉลอง", bg: "#FCE7F3", text: "#BE185D", icon: "cake" },
+            general: { label: "ทั่วไป", bg: "#EFEAE0", text: "#57534E", icon: "calendar" }
+        };
 
         const DEFAULT_MEMBERS = [
             { id: "m_dad", name: "คุณพ่อ", color: "#3B82F6" },
@@ -646,7 +581,6 @@
         };
 
         const DEFAULT_CALENDAR_TITLE = "ปฏิทินครอบครัว";
-        const DEFAULT_CALENDAR_SUBTITLE = "";
         const TITLE_STORAGE_KEY = "family_calendar_custom_meta_v1";
 
         let state = {
@@ -657,12 +591,15 @@
             selectedCategoryFilter: "all",
             searchQuery: "",
             calendarTitle: DEFAULT_CALENDAR_TITLE,
-            calendarSubtitle: DEFAULT_CALENDAR_SUBTITLE,
+            calendarSubtitle: "",
+            categories: { ...DEFAULT_CATEGORIES },
             members: [...DEFAULT_MEMBERS],
-            categories: [...DEFAULT_CATEGORIES],
             events: [],
             activeEventId: null,
+            activeDayKey: null,
             tempAttachments: [],
+            useFirebase: false,
+            isPreviewMode: false,
             user: null,
             soundEnabled: true,
             browserNotifEnabled: false,
@@ -672,179 +609,18 @@
 
         let db = null;
         let auth = null;
-        let appId = typeof __app_id !== "undefined" ? __app_id : "family-calendar-app";
+        let unsubscribers = [];
+        const appId = typeof __app_id !== "undefined" ? __app_id : "family-calendar-app";
 
-        let pickerMap = null;
-        let pickerMarker = null;
-        let detailMap = null;
-        let detailMarker = null;
-
-        function estimateBase64Bytes(dataUrl) {
-            const idx = String(dataUrl || "").indexOf(",");
-            if (idx === -1) return 0;
-            const b64 = dataUrl.slice(idx + 1);
-            return Math.floor((b64.length * 3) / 4);
-        }
-
-        function compressImageFile(file, targetMaxBytes = 550 * 1024) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onerror = () => reject(new Error("read failed"));
-                reader.onload = () => {
-                    const img = new Image();
-                    img.onerror = () => reject(new Error("img load failed"));
-                    img.onload = () => {
-                        let width = img.width;
-                        let height = img.height;
-                        const maxSide = 1600;
-                        if (width > maxSide || height > maxSide) {
-                            if (width >= height) {
-                                height = Math.round((height * maxSide) / width);
-                                width = maxSide;
-                            } else {
-                                width = Math.round((width * maxSide) / height);
-                                height = maxSide;
-                            }
-                        }
-
-                        const canvas = document.createElement("canvas");
-                        const ctx = canvas.getContext("2d");
-
-                        const tryEncode = (w, h, quality) => {
-                            canvas.width = w;
-                            canvas.height = h;
-                            ctx.clearRect(0, 0, w, h);
-                            ctx.drawImage(img, 0, 0, w, h);
-                            return canvas.toDataURL("image/jpeg", quality);
-                        };
-
-                        let quality = 0.85;
-                        let dataUrl = tryEncode(width, height, quality);
-                        let bytes = estimateBase64Bytes(dataUrl);
-
-                        while (bytes > targetMaxBytes && quality > 0.35) {
-                            quality -= 0.1;
-                            dataUrl = tryEncode(width, height, quality);
-                            bytes = estimateBase64Bytes(dataUrl);
-                        }
-
-                        let scale = 0.8;
-                        while (bytes > targetMaxBytes && scale >= 0.35) {
-                            const nw = Math.max(320, Math.round(width * scale));
-                            const nh = Math.max(320, Math.round(height * scale));
-                            dataUrl = tryEncode(nw, nh, 0.72);
-                            bytes = estimateBase64Bytes(dataUrl);
-                            scale -= 0.15;
-                        }
-
-                        const baseName = (file.name || "image").replace(/\.[^.]+$/, "");
-                        resolve({
-                            name: `${baseName}.jpg`,
-                            type: "image/jpeg",
-                            size: bytes,
-                            dataUrl
-                        });
-                    };
-                    img.src = reader.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function getCategoryById(id) {
-            const cat = state.categories.find(c => c.id === id) || state.categories[0] || DEFAULT_CATEGORIES[0];
-            const hex = cat.color || "#78716C";
-            return { ...cat, bg: hex + "22", text: hex };
-        }
-
-        function renderCategorySelects() {
-            const filterEl = document.getElementById("categoryFilter");
-            if (filterEl) {
-                const prev = state.selectedCategoryFilter;
-                filterEl.innerHTML = `<option value="all">ทุกหมวดหมู่</option>` +
-                    state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("");
-                filterEl.value = (prev === "all" || state.categories.some(c => c.id === prev)) ? prev : "all";
-            }
-
-            const formEl = document.getElementById("eventCategoryInput");
-            if (formEl) {
-                const prev = formEl.value;
-                formEl.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("");
-                if (prev && state.categories.some(c => c.id === prev)) formEl.value = prev;
-            }
-        }
-
-        function renderCategoriesListInModal() {
-            const container = document.getElementById("categoriesListContainer");
-            if (!container) return;
-            container.innerHTML = "";
-            state.categories.forEach(c => {
-                const row = document.createElement("div");
-                row.className = "flex items-center justify-between gap-2 p-2 rounded-2xl bg-cream border border-sand";
-                row.innerHTML = `
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0" style="background-color:${c.color}22;color:${c.color}">
-                            <i data-lucide="${c.icon || "calendar"}" class="w-4 h-4"></i>
-                        </span>
-                        <span class="font-display text-sm font-medium text-stone-800 truncate">${escapeHtml(c.label)}</span>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button data-id="${c.id}" class="edit-cat-btn p-1.5 rounded-lg text-stone-400 hover:text-terracotta hover:bg-sand/60 transition" title="แก้ไขหมวดหมู่">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button data-id="${c.id}" class="delete-cat-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบหมวดหมู่">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `;
-                container.appendChild(row);
-            });
-
-            container.querySelectorAll(".edit-cat-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const cat = state.categories.find(x => x.id === btn.dataset.id);
-                    if (!cat) return;
-                    document.getElementById("editCategoryIdInput").value = cat.id;
-                    document.getElementById("newCategoryLabel").value = cat.label;
-                    document.getElementById("newCategoryColor").value = cat.color || "#D97757";
-                    document.getElementById("newCategoryIcon").value = cat.icon || "calendar";
-                    document.getElementById("saveCategoryBtn").textContent = "บันทึก";
-                    document.getElementById("cancelEditCategoryBtn").classList.remove("hidden");
-                });
-            });
-
-            container.querySelectorAll(".delete-cat-btn").forEach(btn => {
-                btn.addEventListener("click", async () => {
-                    const id = btn.dataset.id;
-                    if (state.categories.length <= 1) {
-                        showToast("ต้องมีหมวดหมู่อย่างน้อย 1 รายการ");
-                        return;
-                    }
-                    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "family_categories", id));
-                    showToast("ลบหมวดหมู่เรียบร้อย");
-                });
-            });
-            lucide.createIcons();
-        }
-
-        function resetCategoryForm() {
-            document.getElementById("editCategoryIdInput").value = "";
-            document.getElementById("newCategoryLabel").value = "";
-            document.getElementById("newCategoryColor").value = "#D97757";
-            document.getElementById("newCategoryIcon").value = "calendar";
-            document.getElementById("saveCategoryBtn").textContent = "เพิ่ม";
-            document.getElementById("cancelEditCategoryBtn").classList.add("hidden");
-        }
-
-        async function initApp() {
+        function initApp() {
             lucide.createIcons();
             loadLocalCalendarMeta();
             applyCalendarMeta();
-            setupEventListeners();
             renderCategorySelects();
+            setupEventListeners();
             renderMemberFilters();
 
-            const defaultFirebaseConfig = {
+            const firebaseConfig = {
                 apiKey: "AIzaSyBEsXQ-MlO3wsLS9j_56su_Nulfs8UUDuc",
                 authDomain: "calender-golf.firebaseapp.com",
                 databaseURL: "https://calender-golf-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -855,66 +631,46 @@
                 measurementId: "G-C9N6459XC1"
             };
 
-            const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
-                ? JSON.parse(__firebase_config)
-                : defaultFirebaseConfig;
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
 
-            const app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-
-            const loginOverlay = document.getElementById("loginOverlay");
-            const loginForm = document.getElementById("loginForm");
-            const loginErrorText = document.getElementById("loginErrorText");
-            const loginSubmitBtn = document.getElementById("loginSubmitBtn");
-
-            loginForm.addEventListener("submit", async (e) => {
-                e.preventDefault();
-                loginErrorText.classList.add("hidden");
-                loginSubmitBtn.disabled = true;
-                const email = document.getElementById("loginEmailInput").value.trim();
-                const password = document.getElementById("loginPasswordInput").value;
-                try {
-                    await signInWithEmailAndPassword(auth, email, password);
-                } catch (err) {
-                    loginErrorText.textContent = "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
-                    loginErrorText.classList.remove("hidden");
-                } finally {
-                    loginSubmitBtn.disabled = false;
-                }
-            });
-
-            document.getElementById("logoutBtn").addEventListener("click", async () => {
-                await signOut(auth);
-                closeMembersModal();
-                showToast("ออกจากระบบเรียบร้อย");
-            });
-
-            onAuthStateChanged(auth, (user) => {
-                state.user = user;
-                if (user) {
-                    loginOverlay.classList.add("hidden");
-                    document.getElementById("currentUserEmailText").textContent = user.email || "";
-                    updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
-                    subscribeToFirestore();
-                } else {
-                    loginOverlay.classList.remove("hidden");
-                    document.getElementById("currentUserEmailText").textContent = "";
-                    state.events = [];
-                    updateSyncStatus("กรุณาเข้าสู่ระบบ", false);
-                    renderAll();
-                }
-            });
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        state.user = user;
+                        state.useFirebase = true;
+                        state.isPreviewMode = false;
+                        document.getElementById("loginOverlay").classList.add("hidden");
+                        document.getElementById("currentUserEmailText").textContent = user.email || "ผู้ใช้ที่ล็อกอิน";
+                        updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
+                        subscribeToFirestore();
+                    } else if (!state.isPreviewMode) {
+                        cleanupSubscriptions();
+                        state.user = null;
+                        state.useFirebase = false;
+                        document.getElementById("loginOverlay").classList.remove("hidden");
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase init failed:", err);
+                showToast("เชื่อมต่อ Firebase ไม่สำเร็จ");
+            }
 
             renderAll();
             startReminderChecker();
         }
 
+        function cleanupSubscriptions() {
+            unsubscribers.forEach(fn => { try { fn(); } catch (e) {} });
+            unsubscribers = [];
+        }
+
         function updateSyncStatus(text, isOnline) {
             const dot = document.getElementById("syncStatusDot");
             const label = document.getElementById("syncStatusText");
-            const displayText = state.calendarSubtitle ? `${state.calendarSubtitle} • ${text}` : text;
-            label.textContent = displayText;
+            if (!dot || !label) return;
+            label.textContent = state.calendarSubtitle ? `${state.calendarSubtitle} • ${text}` : text;
             dot.className = `w-2 h-2 rounded-full inline-block shrink-0 ${isOnline ? "bg-emerald-500" : "bg-amber-400"}`;
         }
 
@@ -934,8 +690,7 @@
             const preview = document.getElementById("membersModalTitlePreview");
             if (preview) preview.textContent = title;
             document.title = state.calendarSubtitle ? `${title} — ${state.calendarSubtitle}` : title;
-            if (state.user) updateSyncStatus("ซิงก์ข้อมูลแบบเรียลไทม์", true);
-            else updateSyncStatus("กรุณาเข้าสู่ระบบ", false);
+            updateSyncStatus(state.useFirebase ? "ซิงก์ข้อมูลแบบเรียลไทม์" : "โหมดพรีวิว (ในหน่วยความจำ)", state.useFirebase);
         }
 
         async function saveCalendarMeta(newTitle, newSubtitle) {
@@ -945,786 +700,110 @@
             state.calendarSubtitle = subtitle;
             applyCalendarMeta();
             try { localStorage.setItem(TITLE_STORAGE_KEY, JSON.stringify({ title, subtitle })); } catch (e) {}
-            if (db && state.user) {
-                const settingsRef = doc(db, "artifacts", appId, "public", "data", "family_settings", "general");
-                await setDoc(settingsRef, { title, subtitle }, { merge: true });
+            if (state.useFirebase && db) {
+                await setDoc(doc(db, "artifacts", appId, "public", "data", "family_settings", "general"), { title, subtitle }, { merge: true });
             }
-        }
-
-        function openTitleModal() {
-            document.getElementById("customTitleInput").value = state.calendarTitle || DEFAULT_CALENDAR_TITLE;
-            document.getElementById("customSubtitleInput").value = state.calendarSubtitle || "";
-            const modal = document.getElementById("titleModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-            setTimeout(() => document.getElementById("customTitleInput").focus(), 50);
-            lucide.createIcons();
-        }
-
-        function closeTitleModal() {
-            const modal = document.getElementById("titleModal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        function renderFormAttachments() {
-            const container = document.getElementById("formAttachmentsPreview");
-            container.innerHTML = "";
-            state.tempAttachments.forEach((file, idx) => {
-                const isImg = file.type && file.type.startsWith("image/");
-                const card = document.createElement("div");
-                card.className = "relative group rounded-xl border border-sand bg-cream p-2 flex items-center gap-2 overflow-hidden";
-                card.innerHTML = `
-                    ${isImg
-                        ? `<img src="${file.dataUrl}" class="w-10 h-10 rounded-lg object-cover shrink-0">`
-                        : `<div class="w-10 h-10 rounded-lg bg-terracotta/15 text-terracotta flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>`
-                    }
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs font-medium text-stone-700 truncate">${escapeHtml(file.name)}</p>
-                        <p class="text-[10px] text-stone-400">${Math.round((file.size || 0) / 1024)} KB</p>
-                    </div>
-                    <button type="button" data-idx="${idx}" class="remove-attachment-btn p-1 rounded-lg hover:bg-rose-100 text-stone-400 hover:text-rose-600 transition">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                `;
-                container.appendChild(card);
-            });
-
-            container.querySelectorAll(".remove-attachment-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    state.tempAttachments.splice(Number(btn.dataset.idx), 1);
-                    renderFormAttachments();
-                });
-            });
-            lucide.createIcons();
-        }
-
-        function openDetailModal(eventId) {
-            const ev = state.events.find(e => e.id === eventId);
-            if (!ev) return;
-            state.activeEventId = eventId;
-
-            const cat = getCategoryById(ev.category);
-            const color = getEventPrimaryColor(ev);
-
-            document.getElementById("detailColorBand").style.backgroundColor = color;
-            const badge = document.getElementById("detailCategoryBadge");
-            badge.style.backgroundColor = cat.bg;
-            badge.style.color = cat.text;
-            badge.innerHTML = `<i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i><span>${escapeHtml(cat.label)}</span>`;
-
-            document.getElementById("detailTitle").textContent = ev.title;
-
-            const [sy, sm, sd] = ev.startDate.split("-").map(Number);
-            let dateStr = `${sd} ${THAI_MONTHS[sm - 1]} ${sy + 543}`;
-            if (ev.endDate && ev.endDate !== ev.startDate) {
-                const [ey, em, ed] = ev.endDate.split("-").map(Number);
-                dateStr += ` – ${ed} ${THAI_MONTHS[em - 1]} ${ey + 543}`;
-            }
-            if (ev.time) dateStr += ` • เวลา ${ev.time} น.`;
-            document.getElementById("detailDateTime").textContent = dateStr;
-
-            const remRow = document.getElementById("detailReminderRow");
-            if (ev.reminder && ev.reminder !== "none") {
-                document.getElementById("detailReminderText").textContent = `แจ้งเตือน: ${REMINDER_LABELS[ev.reminder] || ev.reminder}`;
-                remRow.classList.remove("hidden");
-            } else {
-                remRow.classList.add("hidden");
-            }
-
-            const locRow = document.getElementById("detailLocationRow");
-            const detailMapContainer = document.getElementById("detailMapContainer");
-            const hasCoords = ev.lat !== null && ev.lat !== undefined && ev.lng !== null && ev.lng !== undefined && ev.lat !== "" && ev.lng !== "";
-
-            if (ev.location || hasCoords) {
-                document.getElementById("detailLocation").textContent = ev.location || "พิกัดที่ปักหมุดไว้";
-                locRow.classList.remove("hidden");
-            } else {
-                locRow.classList.add("hidden");
-            }
-
-            if (hasCoords) {
-                detailMapContainer.classList.remove("hidden");
-                const lat = Number(ev.lat), lng = Number(ev.lng);
-                document.getElementById("detailOpenGoogleMapsBtn").href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-                setTimeout(() => initDetailMap(lat, lng), 120);
-            } else {
-                detailMapContainer.classList.add("hidden");
-            }
-
-            const membersEl = document.getElementById("detailMembers");
-            membersEl.innerHTML = "";
-            const mIds = ev.memberIds || [];
-            if (mIds.includes("all")) {
-                membersEl.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta text-xs font-display font-medium">ทั้งครอบครัว</span>`;
-            } else {
-                mIds.forEach(id => {
-                    const m = state.members.find(x => x.id === id);
-                    if (m) {
-                        const tag = document.createElement("span");
-                        tag.className = "px-2.5 py-1 rounded-full text-white text-xs font-display font-medium";
-                        tag.style.backgroundColor = m.color;
-                        tag.textContent = m.name;
-                        membersEl.appendChild(tag);
-                    }
-                });
-            }
-
-            const descRow = document.getElementById("detailDescRow");
-            if (ev.description) {
-                document.getElementById("detailDesc").textContent = ev.description;
-                descRow.classList.remove("hidden");
-            } else {
-                descRow.classList.add("hidden");
-            }
-
-            const attRow = document.getElementById("detailAttachmentsRow");
-            const attGrid = document.getElementById("detailAttachmentsGrid");
-            attGrid.innerHTML = "";
-            if (ev.attachments && ev.attachments.length > 0) {
-                attRow.classList.remove("hidden");
-                ev.attachments.forEach(file => {
-                    const isImg = file.type && file.type.startsWith("image/");
-                    if (isImg) {
-                        const box = document.createElement("div");
-                        box.className = "rounded-xl overflow-hidden border border-sand bg-cream cursor-pointer group relative aspect-square";
-                        box.innerHTML = `<img src="${file.dataUrl}" class="w-full h-full object-cover group-hover:scale-105 transition">`;
-                        box.addEventListener("click", () => openLightbox(file.dataUrl, file.name));
-                        attGrid.appendChild(box);
-                    } else {
-                        const a = document.createElement("a");
-                        a.href = file.dataUrl;
-                        a.download = file.name;
-                        a.className = "rounded-xl border border-sand bg-cream hover:bg-sand/50 p-3 flex flex-col items-center justify-center text-center gap-1.5 transition aspect-square";
-                        a.innerHTML = `<i data-lucide="file-down" class="w-7 h-7 text-terracotta"></i><span class="text-xs font-medium text-stone-700 line-clamp-2 break-all">${escapeHtml(file.name)}</span>`;
-                        attGrid.appendChild(a);
-                    }
-                });
-            } else {
-                attRow.classList.add("hidden");
-            }
-
-            const modal = document.getElementById("detailModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-            updateCalendarExportLinks(ev);
-            lucide.createIcons();
-        }
-
-        function formatIcsDateTime(dateObj) {
-            const pad = (n) => String(n).padStart(2, "0");
-            return `${dateObj.getFullYear()}${pad(dateObj.getMonth() + 1)}${pad(dateObj.getDate())}T${pad(dateObj.getHours())}${pad(dateObj.getMinutes())}00`;
-        }
-
-        function formatIcsDateOnly(dateStr) {
-            return (dateStr || "").replace(/-/g, "");
-        }
-
-        function updateCalendarExportLinks(ev) {
-            const gBtn = document.getElementById("addToGoogleCalBtn");
-            if (!gBtn || !ev) return;
-
-            const startDateStr = ev.startDate;
-            const endDateStr = ev.endDate || ev.startDate;
-            let datesParam = "";
-
-            if (ev.time && ev.time.includes(":")) {
-                const [sy, sm, sd] = startDateStr.split("-").map(Number);
-                const [ey, em, ed] = endDateStr.split("-").map(Number);
-                const [hh, mm] = ev.time.split(":").map(Number);
-                const startDt = new Date(sy, sm - 1, sd, hh, mm, 0);
-                let endDt = new Date(ey, em - 1, ed, hh + 1, mm, 0);
-                if (endDt <= startDt) endDt = new Date(startDt.getTime() + 60 * 60000);
-                datesParam = `${formatIcsDateTime(startDt)}/${formatIcsDateTime(endDt)}`;
-            } else {
-                const [ey, em, ed] = endDateStr.split("-").map(Number);
-                const endPlusOne = new Date(ey, em - 1, ed + 1);
-                const endKey = formatDateKey(endPlusOne.getFullYear(), endPlusOne.getMonth(), endPlusOne.getDate());
-                datesParam = `${formatIcsDateOnly(startDateStr)}/${formatIcsDateOnly(endKey)}`;
-            }
-
-            const locText = ev.location || (ev.lat && ev.lng ? `${ev.lat},${ev.lng}` : "");
-            const params = new URLSearchParams({
-                action: "TEMPLATE",
-                text: ev.title || "กิจกรรมครอบครัว",
-                dates: datesParam,
-                details: ev.description || "",
-                location: locText
-            });
-            gBtn.href = `https://calendar.google.com/calendar/render?${params.toString()}`;
-        }
-
-        function downloadEventIcs(ev) {
-            if (!ev) return;
-            const startDateStr = ev.startDate;
-            const endDateStr = ev.endDate || ev.startDate;
-            let dtStartLine = "", dtEndLine = "";
-
-            if (ev.time && ev.time.includes(":")) {
-                const [sy, sm, sd] = startDateStr.split("-").map(Number);
-                const [ey, em, ed] = endDateStr.split("-").map(Number);
-                const [hh, mm] = ev.time.split(":").map(Number);
-                const startDt = new Date(sy, sm - 1, sd, hh, mm, 0);
-                let endDt = new Date(ey, em - 1, ed, hh + 1, mm, 0);
-                if (endDt <= startDt) endDt = new Date(startDt.getTime() + 60 * 60000);
-                dtStartLine = `DTSTART:${formatIcsDateTime(startDt)}`;
-                dtEndLine = `DTEND:${formatIcsDateTime(endDt)}`;
-            } else {
-                const [ey, em, ed] = endDateStr.split("-").map(Number);
-                const endPlusOne = new Date(ey, em - 1, ed + 1);
-                const endKey = formatDateKey(endPlusOne.getFullYear(), endPlusOne.getMonth(), endPlusOne.getDate());
-                dtStartLine = `DTSTART;VALUE=DATE:${formatIcsDateOnly(startDateStr)}`;
-                dtEndLine = `DTEND;VALUE=DATE:${formatIcsDateOnly(endKey)}`;
-            }
-
-            const escapeIcs = (str) => String(str || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
-            const lines = [
-                "BEGIN:VCALENDAR",
-                "VERSION:2.0",
-                "PRODID:-//Family Calendar//TH",
-                "CALSCALE:GREGORIAN",
-                "BEGIN:VEVENT",
-                `UID:${ev.id || Date.now()}@family-calendar`,
-                dtStartLine,
-                dtEndLine,
-                `SUMMARY:${escapeIcs(ev.title)}`,
-                `DESCRIPTION:${escapeIcs(ev.description)}`,
-                `LOCATION:${escapeIcs(ev.location || (ev.lat && ev.lng ? `${ev.lat},${ev.lng}` : ""))}`
-            ];
-
-            if (ev.reminder && ev.reminder !== "none") {
-                const mins = Number(ev.reminder);
-                const trigger = mins === 0 ? "-PT0M" : `-PT${mins}M`;
-                lines.push("BEGIN:VALARM", `TRIGGER:${trigger}`, "ACTION:DISPLAY", `DESCRIPTION:แจ้งเตือน: ${escapeIcs(ev.title)}`, "END:VALARM");
-            }
-
-            lines.push("END:VEVENT", "END:VCALENDAR");
-            const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `${(ev.title || "family-event").replace(/[^a-zA-Z0-9ก-๙_-]/g, "_")}.ics`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast("ดาวน์โหลดไฟล์ปฏิทิน (.ics) พร้อมแจ้งเตือนแล้ว");
-        }
-
-        function closeDetailModal() {
-            const modal = document.getElementById("detailModal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        function openMembersModal() {
-            renderMembersListInModal();
-            renderCategoriesListInModal();
-            const modal = document.getElementById("membersModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-
-        function closeMembersModal() {
-            const modal = document.getElementById("membersModal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        function renderMembersListInModal() {
-            const container = document.getElementById("membersListContainer");
-            if (!container) return;
-            container.innerHTML = "";
-            state.members.forEach(m => {
-                const row = document.createElement("div");
-                row.className = "flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-cream border border-sand";
-                row.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-6 h-6 rounded-full shrink-0 border border-white shadow-xs" style="background-color:${m.color}"></span>
-                        <span class="font-display text-sm font-medium text-stone-800 truncate">${escapeHtml(m.name)}</span>
-                    </div>
-                    <button data-id="${m.id}" class="delete-member-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบสมาชิก">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                `;
-                container.appendChild(row);
-            });
-
-            container.querySelectorAll(".delete-member-btn").forEach(btn => {
-                btn.addEventListener("click", async () => {
-                    if (state.members.length <= 1) {
-                        showToast("ต้องมีสมาชิกอย่างน้อย 1 คน");
-                        return;
-                    }
-                    await deleteDoc(doc(db, "artifacts", appId, "public", "data", "family_members", btn.dataset.id));
-                    showToast("ลบสมาชิกเรียบร้อย");
-                });
-            });
-            lucide.createIcons();
-        }
-
-        function openLightbox(src, caption) {
-            document.getElementById("lightboxImg").src = src;
-            document.getElementById("lightboxCaption").textContent = caption;
-            const dl = document.getElementById("lightboxDownloadBtn");
-            dl.href = src;
-            dl.download = caption;
-            const modal = document.getElementById("lightboxModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById("toast");
-            document.getElementById("toastText").textContent = msg;
-            toast.classList.remove("hidden");
-            toast.classList.add("flex");
-            setTimeout(() => {
-                toast.classList.add("hidden");
-                toast.classList.remove("flex");
-            }, 2600);
-        }
-
-        function confirmDialog(title, message) {
-            return new Promise((resolve) => {
-                const modal = document.getElementById("confirmModal");
-                document.getElementById("confirmTitle").textContent = title;
-                document.getElementById("confirmMessage").textContent = message;
-
-                const okBtn = document.getElementById("confirmOkBtn");
-                const cancelBtn = document.getElementById("confirmCancelBtn");
-                const cleanup = (result) => {
-                    modal.classList.add("hidden");
-                    modal.classList.remove("flex");
-                    okBtn.removeEventListener("click", onOk);
-                    cancelBtn.removeEventListener("click", onCancel);
-                    resolve(result);
-                };
-                const onOk = () => cleanup(true);
-                const onCancel = () => cleanup(false);
-
-                okBtn.addEventListener("click", onOk);
-                cancelBtn.addEventListener("click", onCancel);
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
-                lucide.createIcons();
-            });
         }
 
         function subscribeToFirestore() {
-            onSnapshot(collection(db, "artifacts", appId, "public", "data", "family_members"), (snapshot) => {
-                if (!snapshot.empty) {
-                    state.members = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            cleanupSubscriptions();
+            const unsubMembers = onSnapshot(collection(db, "artifacts", appId, "public", "data", "family_members"), (snap) => {
+                if (!snap.empty) {
+                    state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     renderMemberFilters();
                     renderAll();
                 }
-            }, (error) => console.error("Members snapshot error:", error));
-
-            onSnapshot(collection(db, "artifacts", appId, "public", "data", "family_categories"), (snapshot) => {
-                if (!snapshot.empty) state.categories = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                else state.categories = [...DEFAULT_CATEGORIES];
-                renderCategorySelects();
-                renderCategoriesListInModal();
+            });
+            const unsubEvents = onSnapshot(collection(db, "artifacts", appId, "public", "data", "family_events"), (snap) => {
+                state.events = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderAll();
-            }, (error) => console.error("Categories snapshot error:", error));
-
-            onSnapshot(collection(db, "artifacts", appId, "public", "data", "family_events"), (snapshot) => {
-                state.events = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderAll();
-            }, (error) => console.error("Events snapshot error:", error));
-
-            onSnapshot(doc(db, "artifacts", appId, "public", "data", "family_settings", "general"), (snapshot) => {
-                if (snapshot.exists()) {
-                    const data = snapshot.data();
+            });
+            const unsubSettings = onSnapshot(doc(db, "artifacts", appId, "public", "data", "family_settings", "general"), (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
                     if (data.title) state.calendarTitle = data.title;
                     if (typeof data.subtitle === "string") state.calendarSubtitle = data.subtitle;
+                    if (data.categories) {
+                        state.categories = { ...DEFAULT_CATEGORIES, ...data.categories };
+                        renderCategorySelects();
+                    }
                     applyCalendarMeta();
                 }
-            }, (error) => console.error("Settings snapshot error:", error));
-        }
-
-        function getUpcomingNotifications() {
-            const now = new Date();
-            const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
-            const tomorrow = new Date(now);
-            tomorrow.setDate(now.getDate() + 1);
-            const tomorrowKey = formatDateKey(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate());
-
-            const items = [];
-            state.events.forEach(ev => {
-                const evTime = getEventDateTime(ev);
-                if (!evTime) return;
-                const reminderMins = (ev.reminder && ev.reminder !== "none") ? Number(ev.reminder) : null;
-                const triggerTime = reminderMins !== null ? new Date(evTime.getTime() - reminderMins * 60000) : null;
-
-                let status = null, statusLabel = "", sortOrder = 99;
-                if (triggerTime && now >= triggerTime && now <= new Date(evTime.getTime() + 60 * 60000)) {
-                    status = "due"; statusLabel = "ครบกำหนดแจ้งเตือนแล้ว"; sortOrder = 1;
-                } else if (ev.startDate === todayKey) {
-                    status = "today"; statusLabel = "วันนี้"; sortOrder = 2;
-                } else if (ev.startDate === tomorrowKey) {
-                    status = "tomorrow"; statusLabel = "พรุ่งนี้"; sortOrder = 3;
-                }
-
-                if (status) items.push({ ev, status, statusLabel, sortOrder, isRead: state.acknowledgedIds.has(ev.id), triggerTime });
             });
-
-            return items.sort((a, b) => a.sortOrder - b.sortOrder);
+            unsubscribers.push(unsubMembers, unsubEvents, unsubSettings);
         }
 
-        function updateNotificationCenter() {
-            const items = getUpcomingNotifications();
-            const unreadCount = items.filter(x => !x.isRead).length;
-            const badge = document.getElementById("notificationBadge");
-
-            if (unreadCount > 0) {
-                badge.textContent = unreadCount > 9 ? "9+" : unreadCount;
-                badge.classList.remove("hidden");
-            } else {
-                badge.classList.add("hidden");
+        function renderCategorySelects() {
+            const filterSel = document.getElementById("categoryFilter");
+            const inputSel = document.getElementById("eventCategoryInput");
+            if (filterSel) {
+                const cur = filterSel.value;
+                filterSel.innerHTML = `<option value="all">ทุกหมวดหมู่</option>` +
+                    Object.entries(state.categories).map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`).join("");
+                filterSel.value = cur && (cur === "all" || state.categories[cur]) ? cur : "all";
             }
-
-            const list = document.getElementById("notificationList");
-            list.innerHTML = "";
-            if (items.length === 0) {
-                list.innerHTML = `<div class="py-8 text-center text-stone-400"><i data-lucide="bell-off" class="w-8 h-8 mx-auto mb-2 opacity-60"></i><p class="text-xs font-display">ไม่มีกิจกรรมแจ้งเตือนในวันนี้หรือพรุ่งนี้</p></div>`;
-                return;
+            if (inputSel) {
+                const cur = inputSel.value;
+                inputSel.innerHTML = Object.entries(state.categories).map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`).join("");
+                inputSel.value = cur && state.categories[cur] ? cur : "general";
             }
+        }
 
-            items.forEach(item => {
-                const { ev, status, statusLabel, isRead } = item;
-                const badgeColor = status === "due" ? "bg-rose-100 text-rose-700" : status === "today" ? "bg-amber-100 text-amber-700" : "bg-sky-100 text-sky-700";
-                const card = document.createElement("div");
-                card.className = `p-3 rounded-2xl border transition flex flex-col gap-1.5 ${isRead ? "bg-cream/40 border-sand/60 opacity-70" : "bg-white border-terracotta/30 shadow-xs"}`;
-                card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-display font-medium ${badgeColor}">${statusLabel}</span>
-                        ${!isRead ? `<button data-id="${ev.id}" class="ack-notif-btn text-[11px] font-display text-stone-500 hover:text-terracotta transition">รับทราบ</button>` : `<span class="text-[10px] text-stone-400 font-display">อ่านแล้ว</span>`}
+        function renderCategoriesListInModal() {
+            const container = document.getElementById("categoriesListContainer");
+            if (!container) return;
+            container.innerHTML = "";
+            Object.entries(state.categories).forEach(([key, cat]) => {
+                const isDefault = Boolean(DEFAULT_CATEGORIES[key]);
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between gap-2 p-2 rounded-xl bg-cream border border-sand";
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-4 h-4 rounded-full shrink-0" style="background-color:${cat.text}"></span>
+                        <span class="font-display text-xs font-medium text-stone-800 truncate">${escapeHtml(cat.label)}</span>
                     </div>
-                    <div class="cursor-pointer open-notif-detail" data-id="${ev.id}">
-                        <p class="font-display font-medium text-sm text-stone-800 truncate">${escapeHtml(ev.title)}</p>
-                        <p class="text-xs text-stone-500">${ev.time ? `เวลา ${ev.time} น.` : "ตลอดวัน"}${ev.location ? ` • ${escapeHtml(ev.location)}` : ""}</p>
-                    </div>
+                    ${!isDefault ? `<button type="button" data-key="${key}" class="delete-cat-btn p-1 rounded-lg text-stone-400 hover:text-rose-600 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : `<span class="text-[10px] text-stone-400 font-display">ค่าเริ่มต้น</span>`}
                 `;
-                list.appendChild(card);
+                container.appendChild(row);
             });
-
-            list.querySelectorAll(".ack-notif-btn").forEach(btn => {
-                btn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    state.acknowledgedIds.add(btn.dataset.id);
-                    updateNotificationCenter();
-                });
-            });
-
-            list.querySelectorAll(".open-notif-detail").forEach(el => {
-                el.addEventListener("click", () => {
-                    const id = el.dataset.id;
-                    state.acknowledgedIds.add(id);
-                    document.getElementById("notificationPanel").classList.add("hidden");
-                    updateNotificationCenter();
-                    openDetailModal(id);
+            container.querySelectorAll(".delete-cat-btn").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const key = btn.dataset.key;
+                    delete state.categories[key];
+                    renderCategorySelects();
+                    renderCategoriesListInModal();
+                    if (state.useFirebase && db) {
+                        await setDoc(doc(db, "artifacts", appId, "public", "data", "family_settings", "general"), { categories: state.categories }, { merge: true });
+                    }
+                    showToast("ลบหมวดหมู่เรียบร้อย");
                 });
             });
             lucide.createIcons();
         }
 
-        function playGentleChime() {
-            if (!state.soundEnabled) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const now = ctx.currentTime;
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(587.33, now);
-                osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.exponentialRampToValueAtTime(0.15, now + 0.05);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.6);
-            } catch (e) {}
-        }
-
-        function triggerNotificationPopup(title, body) {
-            playGentleChime();
-            showToast(`🔔 ${title}: ${body}`);
-            if (state.browserNotifEnabled && "Notification" in window && Notification.permission === "granted") {
-                try { new Notification(title, { body }); } catch (e) {}
-            }
-        }
-
-        function startReminderChecker() {
-            setInterval(() => {
-                const items = getUpcomingNotifications();
-                items.forEach(item => {
-                    if (item.status === "due" && !state.triggeredPopupIds.has(item.ev.id)) {
-                        state.triggeredPopupIds.add(item.ev.id);
-                        triggerNotificationPopup("ถึงเวลาแจ้งเตือนกิจกรรม", `${item.ev.title} (${item.ev.time || "วันนี้"})`);
-                        updateNotificationCenter();
-                    }
-                });
-            }, 30000);
-        }
-
-        function setupEventListeners() {
-            const notifBtn = document.getElementById("openNotificationPanelBtn");
-            const notifPanel = document.getElementById("notificationPanel");
-            notifBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                notifPanel.classList.toggle("hidden");
-                if (!notifPanel.classList.contains("hidden")) updateNotificationCenter();
-            });
-            document.addEventListener("click", (e) => {
-                if (!notifPanel.contains(e.target) && !notifBtn.contains(e.target)) notifPanel.classList.add("hidden");
-            });
-
-            document.getElementById("markAllReadBtn").addEventListener("click", () => {
-                getUpcomingNotifications().forEach(item => state.acknowledgedIds.add(item.ev.id));
-                updateNotificationCenter();
-                showToast("รับทราบการแจ้งเตือนทั้งหมดแล้ว");
-            });
-
-            document.getElementById("toggleSoundBtn").addEventListener("click", () => {
-                state.soundEnabled = !state.soundEnabled;
-                document.getElementById("soundLabel").textContent = state.soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
-                document.getElementById("soundIcon").setAttribute("data-lucide", state.soundEnabled ? "volume-2" : "volume-x");
-                lucide.createIcons();
-            });
-
-            document.getElementById("toggleBrowserNotifBtn").addEventListener("click", async () => {
-                if (!("Notification" in window)) {
-                    showToast("เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน");
-                    return;
-                }
-                if (state.browserNotifEnabled) {
-                    state.browserNotifEnabled = false;
-                    document.getElementById("browserNotifLabel").textContent = "เบราว์เซอร์: ปิด";
-                } else {
-                    const perm = await Notification.requestPermission();
-                    if (perm === "granted") {
-                        state.browserNotifEnabled = true;
-                        document.getElementById("browserNotifLabel").textContent = "เบราว์เซอร์: เปิด";
-                        showToast("เปิดการแจ้งเตือนผ่านเบราว์เซอร์แล้ว");
-                    } else {
-                        showToast("กรุณาอนุญาตการแจ้งเตือนในตั้งค่าเบราว์เซอร์");
-                    }
-                }
-            });
-
-            document.getElementById("testNotifBtn").addEventListener("click", () => {
-                triggerNotificationPopup("ทดสอบการแจ้งเตือน", "ระบบแจ้งเตือนปฏิทินครอบครัวพร้อมใช้งาน!");
-            });
-
-            document.getElementById("prevMonthBtn").addEventListener("click", () => {
-                state.currentMonth -= 1;
-                if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear -= 1; }
-                renderAll();
-            });
-            document.getElementById("nextMonthBtn").addEventListener("click", () => {
-                state.currentMonth += 1;
-                if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear += 1; }
-                renderAll();
-            });
-            document.getElementById("todayBtn").addEventListener("click", () => {
-                const now = new Date();
-                state.currentYear = now.getFullYear();
-                state.currentMonth = now.getMonth();
-                renderAll();
-            });
-
-            const vMonth = document.getElementById("viewMonthBtn");
-            const vAgenda = document.getElementById("viewAgendaBtn");
-            vMonth.addEventListener("click", () => {
-                state.viewMode = "month";
-                vMonth.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition bg-white text-stone-800 shadow-sm";
-                vAgenda.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition text-stone-600 hover:text-stone-800";
-                renderAll();
-            });
-            vAgenda.addEventListener("click", () => {
-                state.viewMode = "agenda";
-                vAgenda.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition bg-white text-stone-800 shadow-sm";
-                vMonth.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition text-stone-600 hover:text-stone-800";
-                renderAll();
-            });
-
-            document.getElementById("searchInput").addEventListener("input", (e) => {
-                state.searchQuery = e.target.value.trim();
-                renderAll();
-            });
-            document.getElementById("categoryFilter").addEventListener("change", (e) => {
-                state.selectedCategoryFilter = e.target.value;
-                renderAll();
-            });
-
-            document.getElementById("openAddEventBtn").addEventListener("click", () => openEventModal());
-            document.getElementById("closeEventModalBtn").addEventListener("click", closeEventModal);
-            document.getElementById("cancelEventBtn").addEventListener("click", closeEventModal);
-
-            document.getElementById("closeDetailModalBtn").addEventListener("click", closeDetailModal);
-            document.getElementById("downloadIcsBtn").addEventListener("click", () => {
-                downloadEventIcs(state.events.find(e => e.id === state.activeEventId));
-            });
-            document.getElementById("editEventBtn").addEventListener("click", () => {
-                closeDetailModal();
-                openEventModal(state.activeEventId);
-            });
-            document.getElementById("deleteEventBtn").addEventListener("click", async () => {
-                const ok = await confirmDialog("ยืนยันการลบกิจกรรม", "คุณต้องการลบกิจกรรมนี้ใช่หรือไม่? ข้อมูลและไฟล์แนบจะไม่สามารถกู้คืนได้");
-                if (!ok) return;
-                await deleteDoc(doc(db, "artifacts", appId, "public", "data", "family_events", state.activeEventId));
-                closeDetailModal();
-                showToast("ลบกิจกรรมเรียบร้อย");
-            });
-
-            document.getElementById("openMembersModalBtn").addEventListener("click", openMembersModal);
-            document.getElementById("closeMembersModalBtn").addEventListener("click", closeMembersModal);
-            document.getElementById("editTitleTriggerBtn").addEventListener("click", openTitleModal);
-            document.getElementById("openTitleModalFromSettingsBtn").addEventListener("click", () => {
-                closeMembersModal();
-                openTitleModal();
-            });
-            document.getElementById("closeTitleModalBtn").addEventListener("click", closeTitleModal);
-            document.getElementById("cancelTitleBtn").addEventListener("click", closeTitleModal);
-            document.getElementById("resetTitleBtn").addEventListener("click", () => {
-                document.getElementById("customTitleInput").value = DEFAULT_CALENDAR_TITLE;
-                document.getElementById("customSubtitleInput").value = DEFAULT_CALENDAR_SUBTITLE;
-            });
-            document.getElementById("titleForm").addEventListener("submit", async (e) => {
-                e.preventDefault();
-                await saveCalendarMeta(
-                    document.getElementById("customTitleInput").value,
-                    document.getElementById("customSubtitleInput").value
-                );
-                closeTitleModal();
-                showToast("บันทึกชื่อปฏิทินเรียบร้อย");
-            });
-            document.getElementById("closeLightboxBtn").addEventListener("click", () => {
-                document.getElementById("lightboxModal").classList.add("hidden");
-                document.getElementById("lightboxModal").classList.remove("flex");
-            });
-
-            document.getElementById("selectAllMembersBtn").addEventListener("click", () => {
-                document.querySelectorAll('input[name="memberCheckbox"]').forEach(cb => cb.checked = true);
-            });
-
-            document.getElementById("cancelEditCategoryBtn").addEventListener("click", resetCategoryForm);
-            document.getElementById("categoryForm").addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const editId = document.getElementById("editCategoryIdInput").value;
-                const label = document.getElementById("newCategoryLabel").value.trim();
-                const color = document.getElementById("newCategoryColor").value;
-                const icon = document.getElementById("newCategoryIcon").value;
-                if (!label) return;
-
-                const catData = { label, color, icon };
-                if (editId) {
-                    await setDoc(doc(db, "artifacts", appId, "public", "data", "family_categories", editId), catData, { merge: true });
-                } else {
-                    await addDoc(collection(db, "artifacts", appId, "public", "data", "family_categories"), catData);
-                }
-                resetCategoryForm();
-                showToast(editId ? "แก้ไขหมวดหมู่เรียบร้อย" : "เพิ่มหมวดหมู่เรียบร้อย");
-            });
-
-            document.getElementById("useCurrentLocationBtn").addEventListener("click", () => {
-                if (!navigator.geolocation) {
-                    showToast("เบราว์เซอร์นี้ไม่รองรับการค้นหาตำแหน่ง");
-                    return;
-                }
-                showToast("กำลังค้นหาตำแหน่งปัจจุบัน...");
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        setPickerPin(pos.coords.latitude, pos.coords.longitude);
-                        if (pickerMap) pickerMap.setView([pos.coords.latitude, pos.coords.longitude], 15);
-                        showToast("ปักหมุดตำแหน่งปัจจุบันเรียบร้อย");
-                    },
-                    () => showToast("ไม่สามารถเข้าถึงตำแหน่งได้ กรุณาอนุญาตการเข้าถึงตำแหน่งในเบราว์เซอร์")
-                );
-            });
-
-            document.getElementById("clearMapPinBtn").addEventListener("click", clearPickerPin);
-
-            document.getElementById("eventFileInput").addEventListener("change", async (e) => {
-                const files = Array.from(e.target.files || []);
-                for (const file of files) {
-                    const isImg = file.type && file.type.startsWith("image/");
-                    if (isImg) {
-                        try {
-                            const compressed = await compressImageFile(file, 550 * 1024);
-                            state.tempAttachments.push(compressed);
-                            if (file.size > 600 * 1024) {
-                                showToast(`ย่อรูป ${file.name} เหลือ ~${Math.round(compressed.size / 1024)} KB แล้ว`);
-                            }
-                            renderFormAttachments();
-                        } catch (err) {
-                            showToast(`ไม่สามารถบีบอัดรูป ${file.name} ได้`);
+        function compressImageToDataUrl(file, maxWidth = 1024, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = reject;
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
                         }
-                    } else {
-                        if (file.size > 600 * 1024) {
-                            showToast(`ไฟล์ ${file.name} ใหญ่เกิน 600KB (ไม่รองรับบีบอัดอัตโนมัติ)`);
-                            continue;
-                        }
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                            state.tempAttachments.push({ name: file.name, type: file.type, size: file.size, dataUrl: reader.result });
-                            renderFormAttachments();
-                        };
-                        reader.readAsDataURL(file);
-                    }
-                }
-                e.target.value = "";
-            });
-
-            document.getElementById("eventForm").addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const id = document.getElementById("eventIdInput").value;
-                const checkedBoxes = Array.from(document.querySelectorAll('input[name="memberCheckbox"]:checked')).map(c => c.value);
-                const memberIds = checkedBoxes.length === state.members.length || checkedBoxes.length === 0 ? ["all"] : checkedBoxes;
-
-                const payload = {
-                    title: document.getElementById("eventTitleInput").value.trim(),
-                    startDate: document.getElementById("eventStartDateInput").value,
-                    endDate: document.getElementById("eventEndDateInput").value || document.getElementById("eventStartDateInput").value,
-                    time: document.getElementById("eventTimeInput").value,
-                    category: document.getElementById("eventCategoryInput").value,
-                    location: document.getElementById("eventLocationInput").value.trim(),
-                    lat: document.getElementById("eventLatInput").value ? Number(document.getElementById("eventLatInput").value) : null,
-                    lng: document.getElementById("eventLngInput").value ? Number(document.getElementById("eventLngInput").value) : null,
-                    reminder: document.getElementById("eventReminderInput").value,
-                    description: document.getElementById("eventDescInput").value.trim(),
-                    memberIds,
-                    attachments: state.tempAttachments
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.src = reader.result;
                 };
-
-                try {
-                    if (id) await updateDoc(doc(db, "artifacts", appId, "public", "data", "family_events", id), payload);
-                    else await addDoc(collection(db, "artifacts", appId, "public", "data", "family_events"), payload);
-                    closeEventModal();
-                    showToast(id ? "อัปเดตกิจกรรมเรียบร้อย" : "เพิ่มกิจกรรมใหม่เรียบร้อย");
-                } catch (err) {
-                    console.error("Save event error:", err);
-                    showToast("เกิดข้อผิดพลาดในการบันทึก (อาจเกิดจากขนาดไฟล์แนบใหญ่เกินไป)");
-                }
-            });
-
-            document.getElementById("addMemberForm").addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const name = document.getElementById("newMemberName").value.trim();
-                const color = document.getElementById("newMemberColor").value;
-                if (!name) return;
-                await addDoc(collection(db, "artifacts", appId, "public", "data", "family_members"), { name, color });
-                document.getElementById("newMemberName").value = "";
-                showToast("เพิ่มสมาชิกเรียบร้อย");
-            });
-
-            window.addEventListener("resize", () => {
-                if (state.viewMode === "month") renderCalendarGrid();
+                reader.readAsDataURL(file);
             });
         }
 
@@ -1733,7 +812,7 @@
         }
 
         function escapeHtml(str) {
-            return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
         }
 
         function getEventDateTime(ev) {
@@ -1767,11 +846,25 @@
             });
         }
 
+        function loadSampleData() {
+            const now = new Date();
+            const todayStr = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            const tomorrowStr = formatDateKey(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate());
+            const nextWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 4);
+            const nextWeekStr = formatDateKey(nextWeek.getFullYear(), nextWeek.getMonth(), nextWeek.getDate());
+
+            state.events = [
+                { id: "ev_sample_1", title: "ทานข้าวเย็นพร้อมหน้าครอบครัว", startDate: todayStr, endDate: todayStr, time: "18:30", category: "general", location: "บ้านสวนอาหาร", reminder: "60", description: "ฉลองวันหยุดสุดสัปดาห์ จองโต๊ะไว้ชื่อคุณพ่อแล้ว", memberIds: ["all"], attachments: [], completed: false },
+                { id: "ev_sample_2", title: "พาคุณแม่ตรวจสุขภาพประจำปี", startDate: tomorrowStr, endDate: tomorrowStr, time: "09:00", category: "health", location: "โรงพยาบาลสมิติเวช", reminder: "1440", description: "งดน้ำและอาหารหลังเที่ยงคืน นำบัตรนัดและผลตรวจเดิมไปด้วย", memberIds: ["m_mom", "m_dad"], attachments: [], completed: false },
+                { id: "ev_sample_3", title: "วันเกิดน้องสาว 🎂", startDate: nextWeekStr, endDate: nextWeekStr, time: "19:00", category: "birthday", location: "บ้านของเรา", reminder: "1440", description: "อย่าลืมสั่งเค้กสตรอว์เบอร์รีและเตรียมของขวัญ", memberIds: ["all"], attachments: [], completed: false }
+            ];
+        }
+
         function renderMemberFilters() {
             const container = document.getElementById("memberFilterContainer");
             if (!container) return;
             container.innerHTML = "";
-
             const allBtn = document.createElement("button");
             allBtn.type = "button";
             const isAll = state.selectedMemberFilter === "all";
@@ -1815,9 +908,8 @@
                 monthContainer.classList.add("hidden");
                 agendaContainer.classList.remove("hidden");
                 agendaContainer.classList.add("flex");
-                renderAgendaList(monthEvents);
+                renderAgendaList(filtered);
             }
-
             updateNotificationCenter();
             lucide.createIcons();
         }
@@ -1836,7 +928,11 @@
             const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
 
             for (let i = 0; i < totalCells; i++) {
-                let cellYear = state.currentYear, cellMonth = state.currentMonth, dayNum = 0, isCurrentMonth = true;
+                let cellYear = state.currentYear;
+                let cellMonth = state.currentMonth;
+                let dayNum = 0;
+                let isCurrentMonth = true;
+
                 if (i < firstDay) {
                     dayNum = prevMonthDays - firstDay + 1 + i;
                     cellMonth -= 1;
@@ -1853,14 +949,16 @@
 
                 const dateKey = formatDateKey(cellYear, cellMonth, dayNum);
                 const isToday = dateKey === todayKey;
-                const dayEvents = events.filter(ev => dateKey >= (ev.startDate || "") && dateKey <= (ev.endDate || ev.startDate || ""));
+                const dayEvents = events.filter(ev => {
+                    const start = ev.startDate || "";
+                    const end = ev.endDate || start;
+                    return dateKey >= start && dateKey <= end;
+                });
 
                 const cell = document.createElement("div");
                 cell.className = `calendar-cell p-1.5 sm:p-2 flex flex-col gap-1 transition cursor-pointer hover:bg-cream/80 ${isCurrentMonth ? "bg-warmwhite" : "bg-sand/25 text-stone-400"}`;
-                cell.addEventListener("click", (e) => {
-                    if (e.target.closest(".event-pill")) return;
-                    openEventModal(null, dateKey);
-                });
+                // Clicking anywhere in the date cell opens ONLY the day summary popup
+                cell.addEventListener("click", () => openDayModal(dateKey, dayEvents));
 
                 const dayHeader = document.createElement("div");
                 dayHeader.className = "flex items-center justify-between";
@@ -1874,13 +972,11 @@
                 evList.className = "flex flex-col gap-1 overflow-hidden";
                 const maxShow = window.innerWidth < 768 ? 2 : 3;
                 dayEvents.slice(0, maxShow).forEach(ev => {
-                    const pill = document.createElement("button");
-                    pill.type = "button";
-                    pill.className = "event-pill w-full text-left px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-display text-white truncate flex items-center gap-1 shadow-xs hover:opacity-90 transition";
+                    const pill = document.createElement("div");
+                    pill.className = "event-pill w-full text-left px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-display text-white truncate flex items-center gap-1 shadow-xs";
                     pill.style.backgroundColor = getEventPrimaryColor(ev);
                     const hasReminder = ev.reminder && ev.reminder !== "none";
-                    pill.innerHTML = `${hasReminder ? `<i data-lucide="bell" class="w-2.5 h-2.5 shrink-0"></i>` : ""}<span class="truncate">${ev.time ? `${ev.time} ` : ""}${escapeHtml(ev.title)}</span>`;
-                    pill.addEventListener("click", (e) => { e.stopPropagation(); openDetailModal(ev.id); });
+                    pill.innerHTML = `${hasReminder ? `<i data-lucide="bell" class="w-2.5 h-2.5 shrink-0"></i>` : ""}<span class="truncate ${ev.completed ? "line-through opacity-75" : ""}">${ev.time ? `${ev.time} ` : ""}${escapeHtml(ev.title)}</span>`;
                     evList.appendChild(pill);
                 });
 
@@ -1896,64 +992,127 @@
             }
         }
 
-        function renderAgendaList(monthEvents) {
+        function openDayModal(dateKey, dayEvents) {
+            state.activeDayKey = dateKey;
+            const [y, m, d] = dateKey.split("-").map(Number);
+            const dayName = THAI_DAYS_FULL[new Date(y, m - 1, d).getDay()];
+            document.getElementById("dayModalTitle").textContent = `วัน${dayName}ที่ ${d} ${THAI_MONTHS[m - 1]} ${y + 543}`;
+
+            const list = document.getElementById("dayModalList");
+            list.innerHTML = "";
+            if (!dayEvents || dayEvents.length === 0) {
+                list.innerHTML = `<div class="py-8 text-center text-stone-400"><i data-lucide="calendar-check" class="w-8 h-8 mx-auto mb-2 opacity-60"></i><p class="text-sm font-display">ไม่มีรายการกิจกรรมในวันนี้</p></div>`;
+            } else {
+                dayEvents.forEach(ev => {
+                    const cat = state.categories[ev.category] || DEFAULT_CATEGORIES.general;
+                    const color = getEventPrimaryColor(ev);
+                    const row = document.createElement("div");
+                    row.className = "p-3 rounded-2xl bg-cream border border-sand hover:border-terracotta/50 cursor-pointer flex items-center gap-3 transition";
+                    row.innerHTML = `
+                        <span class="w-2.5 h-10 rounded-full shrink-0" style="background-color:${color}"></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-display font-medium text-sm text-stone-800 truncate ${ev.completed ? "line-through opacity-60" : ""}">${escapeHtml(ev.title)}</p>
+                            <p class="text-xs text-stone-500">${ev.time ? `เวลา ${ev.time} น.` : "ตลอดวัน"} • ${escapeHtml(cat.label)}</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400 shrink-0"></i>
+                    `;
+                    row.addEventListener("click", () => {
+                        closeDayModal();
+                        openDetailModal(ev.id);
+                    });
+                    list.appendChild(row);
+                });
+            }
+
+            const modal = document.getElementById("dayModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeDayModal() {
+            const modal = document.getElementById("dayModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function renderAgendaList(filteredEvents) {
             const list = document.getElementById("agendaList");
             if (!list) return;
             list.innerHTML = "";
 
-            const sorted = [...monthEvents].sort((a, b) => `${a.startDate} ${a.time || "00:00"}`.localeCompare(`${b.startDate} ${b.time || "00:00"}`));
-            if (sorted.length === 0) {
+            const now = new Date();
+            const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+            const todayEvents = (filteredEvents || getFilteredEvents()).filter(ev => {
+                if (ev.completed) return false;
+                const start = ev.startDate || "";
+                const end = ev.endDate || start;
+                return todayKey >= start && todayKey <= end;
+            }).sort((a, b) => (a.time || "00:00").localeCompare(b.time || "00:00"));
+
+            if (todayEvents.length === 0) {
                 list.innerHTML = `
                     <div class="bg-warmwhite rounded-3xl p-10 text-center border border-sand shadow-soft">
-                        <i data-lucide="calendar-x" class="w-10 h-10 text-stone-300 mx-auto mb-2"></i>
-                        <p class="font-display text-stone-600">ไม่มีกิจกรรมในเดือนนี้</p>
-                        <button type="button" id="emptyAgendaAddBtn" class="mt-3 px-4 py-2 rounded-xl bg-terracotta text-white font-display text-sm hover:bg-terracottaDark transition">+ เพิ่มกิจกรรมแรก</button>
+                        <i data-lucide="check-circle-2" class="w-10 h-10 text-emerald-500 mx-auto mb-2"></i>
+                        <p class="font-display text-stone-700 font-medium">ไม่มีรายการค้างสำหรับวันนี้แล้วครับ</p>
+                        <button type="button" id="emptyAgendaAddBtn" class="mt-3 px-4 py-2 rounded-xl bg-terracotta text-white font-display text-sm hover:bg-terracottaDark transition">+ เพิ่มกิจกรรมวันนี้</button>
                     </div>
                 `;
                 const addBtn = document.getElementById("emptyAgendaAddBtn");
-                if (addBtn) addBtn.addEventListener("click", () => openEventModal());
+                if (addBtn) addBtn.addEventListener("click", () => openEventModal(null, todayKey));
                 return;
             }
 
-            sorted.forEach(ev => {
-                const cat = getCategoryById(ev.category);
+            todayEvents.forEach(ev => {
+                const cat = state.categories[ev.category] || DEFAULT_CATEGORIES.general;
                 const color = getEventPrimaryColor(ev);
-                const [y, m, d] = ev.startDate.split("-").map(Number);
-                const dayName = THAI_DAYS_FULL[new Date(y, m - 1, d).getDay()];
-
                 const card = document.createElement("div");
-                card.className = "bg-warmwhite rounded-2xl p-4 shadow-soft border border-sand/80 hover:border-terracotta/50 transition cursor-pointer flex items-start gap-4";
+                card.className = "bg-warmwhite rounded-2xl p-4 shadow-soft border border-sand/80 hover:border-terracotta/50 transition flex items-center gap-3";
                 card.innerHTML = `
-                    <div class="w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 text-white shadow-xs" style="background-color:${color}">
-                        <span class="text-[10px] font-display opacity-90">${dayName.slice(0, 3)}</span>
-                        <span class="font-display font-bold text-xl leading-none">${d}</span>
-                    </div>
-                    <div class="min-w-0 flex-1">
+                    <div class="w-3 h-12 rounded-full shrink-0" style="background-color:${color}"></div>
+                    <div class="min-w-0 flex-1 cursor-pointer open-detail-area">
                         <div class="flex items-center gap-2 flex-wrap mb-1">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display font-medium" style="background-color:${cat.bg};color:${cat.text}">
-                                <i data-lucide="${cat.icon}" class="w-3 h-3"></i>${escapeHtml(cat.label)}
-                            </span>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display font-medium" style="background-color:${cat.bg};color:${cat.text}">${escapeHtml(cat.label)}</span>
                             ${ev.reminder && ev.reminder !== "none" ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display bg-amber-50 text-amber-700"><i data-lucide="bell" class="w-3 h-3"></i>${REMINDER_LABELS[ev.reminder] || ""}</span>` : ""}
-                            ${ev.attachments && ev.attachments.length > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-display bg-sand/70 text-stone-600"><i data-lucide="paperclip" class="w-3 h-3"></i>${ev.attachments.length}</span>` : ""}
                         </div>
                         <h4 class="font-display font-semibold text-base text-stone-800 truncate">${escapeHtml(ev.title)}</h4>
                         <p class="text-xs text-stone-500 mt-0.5">${ev.time ? `เวลา ${ev.time} น.` : "ตลอดวัน"}${ev.location ? ` • ${escapeHtml(ev.location)}` : ""}</p>
                     </div>
+                    <button type="button" data-id="${ev.id}" class="mark-done-btn px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-display text-xs font-medium shrink-0 transition flex items-center gap-1">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>ทำแล้ว</span>
+                    </button>
                 `;
-                card.addEventListener("click", () => openDetailModal(ev.id));
+                card.querySelector(".open-detail-area").addEventListener("click", () => openDetailModal(ev.id));
+                card.querySelector(".mark-done-btn").addEventListener("click", async (e) => {
+                    e.stopPropagation();
+                    await markEventCompleted(ev.id);
+                });
                 list.appendChild(card);
             });
         }
 
+        async function markEventCompleted(eventId) {
+            const ev = state.events.find(e => e.id === eventId);
+            if (!ev) return;
+            ev.completed = true;
+            if (state.useFirebase && db) {
+                try {
+                    await updateDoc(doc(db, "artifacts", appId, "public", "data", "family_events", eventId), { completed: true });
+                } catch (err) { console.error(err); }
+            }
+            renderAll();
+            showToast("เคลียร์รายการที่ทำแล้วออกจากหน้ารายการเรียบร้อย");
+        }
+
         function openEventModal(eventId = null, defaultDate = null) {
             const modal = document.getElementById("eventModal");
-            const form = document.getElementById("eventForm");
-            form.reset();
+            document.getElementById("eventForm").reset();
             renderCategorySelects();
 
             const membersContainer = document.getElementById("eventMembersCheckboxes");
             membersContainer.innerHTML = "";
-
             const existing = eventId ? state.events.find(e => e.id === eventId) : null;
             const selectedMemberIds = existing ? (existing.memberIds || ["all"]) : ["all"];
 
@@ -1972,7 +1131,7 @@
                 document.getElementById("eventStartDateInput").value = existing.startDate || "";
                 document.getElementById("eventEndDateInput").value = existing.endDate || existing.startDate || "";
                 document.getElementById("eventTimeInput").value = existing.time || "";
-                document.getElementById("eventCategoryInput").value = existing.category || (state.categories[0]?.id || "general");
+                document.getElementById("eventCategoryInput").value = existing.category || "general";
                 document.getElementById("eventLocationInput").value = existing.location || "";
                 document.getElementById("eventReminderInput").value = existing.reminder || "none";
                 document.getElementById("eventDescInput").value = existing.description || "";
@@ -1992,10 +1151,6 @@
             modal.classList.remove("hidden");
             modal.classList.add("flex");
             lucide.createIcons();
-
-            const initLat = existing && existing.lat !== null && existing.lat !== undefined ? existing.lat : null;
-            const initLng = existing && existing.lng !== null && existing.lng !== undefined ? existing.lng : null;
-            setTimeout(() => initPickerMap(initLat, initLng), 120);
         }
 
         function closeEventModal() {
@@ -2004,74 +1159,582 @@
             modal.classList.remove("flex");
         }
 
-        function setPickerPin(lat, lng) {
-            document.getElementById("eventLatInput").value = lat.toFixed(6);
-            document.getElementById("eventLngInput").value = lng.toFixed(6);
-            document.getElementById("eventMapCoordsText").textContent = `ปักหมุดแล้ว: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-            document.getElementById("clearMapPinBtn").classList.remove("hidden");
-            if (pickerMap) {
-                if (pickerMarker) pickerMarker.setLatLng([lat, lng]);
-                else pickerMarker = L.marker([lat, lng]).addTo(pickerMap);
-            }
+        function renderFormAttachments() {
+            const container = document.getElementById("formAttachmentsPreview");
+            container.innerHTML = "";
+            state.tempAttachments.forEach((file, idx) => {
+                const isImg = file.type && file.type.startsWith("image/");
+                const card = document.createElement("div");
+                card.className = "relative rounded-xl border border-sand bg-cream p-2 flex items-center gap-2 overflow-hidden";
+                card.innerHTML = `
+                    ${isImg ? `<img src="${file.dataUrl}" class="w-10 h-10 rounded-lg object-cover shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-terracotta/15 text-terracotta flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>`}
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-medium text-stone-700 truncate">${escapeHtml(file.name)}</p>
+                        <p class="text-[10px] text-stone-400">${Math.round((file.size || 0) / 1024)} KB</p>
+                    </div>
+                    <button type="button" data-idx="${idx}" class="remove-attachment-btn p-1 rounded-lg hover:bg-rose-100 text-stone-400 hover:text-rose-600 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+                `;
+                container.appendChild(card);
+            });
+            container.querySelectorAll(".remove-attachment-btn").forEach(btn => {
+                btn.addEventListener("click", () => { state.tempAttachments.splice(Number(btn.dataset.idx), 1); renderFormAttachments(); });
+            });
+            lucide.createIcons();
         }
 
-        function clearPickerPin() {
-            document.getElementById("eventLatInput").value = "";
-            document.getElementById("eventLngInput").value = "";
-            document.getElementById("eventMapCoordsText").textContent = "คลิกบนแผนที่เพื่อมาร์คจุดสถานที่";
-            document.getElementById("clearMapPinBtn").classList.add("hidden");
-            if (pickerMarker && pickerMap) {
-                pickerMap.removeLayer(pickerMarker);
-                pickerMarker = null;
+        function openDetailModal(eventId) {
+            const ev = state.events.find(e => e.id === eventId);
+            if (!ev) return;
+            state.activeEventId = eventId;
+            const cat = state.categories[ev.category] || DEFAULT_CATEGORIES.general;
+            document.getElementById("detailColorBand").style.backgroundColor = getEventPrimaryColor(ev);
+            const badge = document.getElementById("detailCategoryBadge");
+            badge.style.backgroundColor = cat.bg;
+            badge.style.color = cat.text;
+            badge.innerHTML = `<i data-lucide="${cat.icon || "tag"}" class="w-3.5 h-3.5"></i><span>${escapeHtml(cat.label)}</span>`;
+            document.getElementById("detailTitle").textContent = ev.title;
+
+            const [sy, sm, sd] = ev.startDate.split("-").map(Number);
+            let dateStr = `${sd} ${THAI_MONTHS[sm - 1]} ${sy + 543}`;
+            if (ev.endDate && ev.endDate !== ev.startDate) {
+                const [ey, em, ed] = ev.endDate.split("-").map(Number);
+                dateStr += ` – ${ed} ${THAI_MONTHS[em - 1]} ${ey + 543}`;
             }
-        }
+            if (ev.time) dateStr += ` • เวลา ${ev.time} น.`;
+            document.getElementById("detailDateTime").textContent = dateStr;
 
-        function initPickerMap(initialLat = null, initialLng = null) {
-            if (typeof L === "undefined") return;
-            const defaultCenter = [13.7563, 100.5018];
-            const hasInit = initialLat !== null && initialLng !== null;
-            const center = hasInit ? [Number(initialLat), Number(initialLng)] : defaultCenter;
-            const zoom = hasInit ? 15 : 6;
+            const remRow = document.getElementById("detailReminderRow");
+            if (ev.reminder && ev.reminder !== "none") {
+                document.getElementById("detailReminderText").textContent = `แจ้งเตือน: ${REMINDER_LABELS[ev.reminder] || ev.reminder}`;
+                remRow.classList.remove("hidden");
+            } else remRow.classList.add("hidden");
 
-            if (!pickerMap) {
-                pickerMap = L.map("eventMapPicker").setView(center, zoom);
-                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(pickerMap);
-                pickerMap.on("click", (e) => setPickerPin(e.latlng.lat, e.latlng.lng));
+            const locRow = document.getElementById("detailLocationRow");
+            if (ev.location) {
+                document.getElementById("detailLocation").textContent = ev.location;
+                locRow.classList.remove("hidden");
+            } else locRow.classList.add("hidden");
+
+            const membersEl = document.getElementById("detailMembers");
+            membersEl.innerHTML = "";
+            const mIds = ev.memberIds || [];
+            if (mIds.includes("all")) {
+                membersEl.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta text-xs font-display font-medium">ทั้งครอบครัว</span>`;
             } else {
-                pickerMap.setView(center, zoom);
-                pickerMap.invalidateSize();
+                mIds.forEach(id => {
+                    const m = state.members.find(x => x.id === id);
+                    if (m) {
+                        const tag = document.createElement("span");
+                        tag.className = "px-2.5 py-1 rounded-full text-white text-xs font-display font-medium";
+                        tag.style.backgroundColor = m.color;
+                        tag.textContent = m.name;
+                        membersEl.appendChild(tag);
+                    }
+                });
             }
 
-            if (hasInit) setPickerPin(Number(initialLat), Number(initialLng));
-            else clearPickerPin();
+            const descRow = document.getElementById("detailDescRow");
+            if (ev.description) {
+                document.getElementById("detailDesc").textContent = ev.description;
+                descRow.classList.remove("hidden");
+            } else descRow.classList.add("hidden");
+
+            // Google Calendar Link
+            const startClean = ev.startDate.replace(/-/g, "");
+            const endClean = (ev.endDate || ev.startDate).replace(/-/g, "");
+            const gDates = ev.time
+                ? `${startClean}T${ev.time.replace(":", "")}00/${endClean}T${ev.time.replace(":", "")}00`
+                : `${startClean}/${endClean}`;
+            document.getElementById("googleCalLinkBtn").href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.title)}&dates=${gDates}&details=${encodeURIComponent(ev.description || "")}&location=${encodeURIComponent(ev.location || "")}`;
+
+            const attRow = document.getElementById("detailAttachmentsRow");
+            const attGrid = document.getElementById("detailAttachmentsGrid");
+            attGrid.innerHTML = "";
+            if (ev.attachments && ev.attachments.length > 0) {
+                attRow.classList.remove("hidden");
+                ev.attachments.forEach(file => {
+                    const isImg = file.type && file.type.startsWith("image/");
+                    if (isImg) {
+                        const box = document.createElement("div");
+                        box.className = "rounded-xl overflow-hidden border border-sand bg-cream cursor-pointer aspect-square";
+                        box.innerHTML = `<img src="${file.dataUrl}" class="w-full h-full object-cover">`;
+                        box.addEventListener("click", () => openLightbox(file.dataUrl, file.name));
+                        attGrid.appendChild(box);
+                    } else {
+                        const a = document.createElement("a");
+                        a.href = file.dataUrl;
+                        a.download = file.name;
+                        a.className = "rounded-xl border border-sand bg-cream hover:bg-sand/50 p-3 flex flex-col items-center justify-center text-center gap-1.5 aspect-square";
+                        a.innerHTML = `<i data-lucide="file-down" class="w-7 h-7 text-terracotta"></i><span class="text-xs font-medium text-stone-700 line-clamp-2 break-all">${escapeHtml(file.name)}</span>`;
+                        attGrid.appendChild(a);
+                    }
+                });
+            } else attRow.classList.add("hidden");
+
+            const modal = document.getElementById("detailModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            lucide.createIcons();
         }
 
-        function initDetailMap(lat, lng) {
-            if (typeof L === "undefined") return;
-            if (!detailMap) {
-                detailMap = L.map("detailMap").setView([lat, lng], 15);
-                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(detailMap);
-                detailMarker = L.marker([lat, lng]).addTo(detailMap);
-            } else {
-                detailMap.setView([lat, lng], 15);
-                if (detailMarker) detailMarker.setLatLng([lat, lng]);
-                else detailMarker = L.marker([lat, lng]).addTo(detailMap);
-                detailMap.invalidateSize();
+        function closeDetailModal() {
+            const modal = document.getElementById("detailModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function downloadIcsForEvent(ev) {
+            if (!ev) return;
+            const start = ev.startDate.replace(/-/g, "");
+            const dtStart = ev.time ? `${start}T${ev.time.replace(":", "")}00` : start;
+            const alarmBlock = (ev.reminder && ev.reminder !== "none")
+                ? `BEGIN:VALARM\r\nTRIGGER:-PT${ev.reminder}M\r\nACTION:DISPLAY\r\nDESCRIPTION:${ev.title}\r\nEND:VALARM\r\n`
+                : "";
+            const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Family Calendar//TH\r\nBEGIN:VEVENT\r\nSUMMARY:${ev.title}\r\nDTSTART:${dtStart}\r\nDESCRIPTION:${(ev.description || "").replace(/\n/g, "\\n")}\r\nLOCATION:${ev.location || ""}\r\n${alarmBlock}END:VEVENT\r\nEND:VCALENDAR`;
+            const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${ev.title || "event"}.ics`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function openMembersModal() {
+            renderMembersListInModal();
+            renderCategoriesListInModal();
+            const modal = document.getElementById("membersModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeMembersModal() {
+            const modal = document.getElementById("membersModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function renderMembersListInModal() {
+            const container = document.getElementById("membersListContainer");
+            container.innerHTML = "";
+            state.members.forEach(m => {
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-cream border border-sand";
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-full shrink-0 border border-white" style="background-color:${m.color}"></span>
+                        <span class="font-display text-sm font-medium text-stone-800 truncate">${escapeHtml(m.name)}</span>
+                    </div>
+                    <button data-id="${m.id}" class="delete-member-btn p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                `;
+                container.appendChild(row);
+            });
+            container.querySelectorAll(".delete-member-btn").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const id = btn.dataset.id;
+                    if (state.members.length <= 1) return showToast("ต้องมีสมาชิกอย่างน้อย 1 คน");
+                    if (state.useFirebase && db) {
+                        await deleteDoc(doc(db, "artifacts", appId, "public", "data", "family_members", id));
+                    } else {
+                        state.members = state.members.filter(x => x.id !== id);
+                        renderMembersListInModal();
+                        renderMemberFilters();
+                        renderAll();
+                    }
+                    showToast("ลบสมาชิกเรียบร้อย");
+                });
+            });
+            lucide.createIcons();
+        }
+
+        function openTitleModal() {
+            document.getElementById("customTitleInput").value = state.calendarTitle || DEFAULT_CALENDAR_TITLE;
+            document.getElementById("customSubtitleInput").value = state.calendarSubtitle || "";
+            const modal = document.getElementById("titleModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeTitleModal() {
+            const modal = document.getElementById("titleModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function openLightbox(src, caption) {
+            document.getElementById("lightboxImg").src = src;
+            document.getElementById("lightboxCaption").textContent = caption;
+            const dl = document.getElementById("lightboxDownloadBtn");
+            dl.href = src;
+            dl.download = caption;
+            const modal = document.getElementById("lightboxModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastText").textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            setTimeout(() => { toast.classList.add("hidden"); toast.classList.remove("flex"); }, 2600);
+        }
+
+        function confirmDialog(title, message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById("confirmModal");
+                document.getElementById("confirmTitle").textContent = title;
+                document.getElementById("confirmMessage").textContent = message;
+                const okBtn = document.getElementById("confirmOkBtn");
+                const cancelBtn = document.getElementById("confirmCancelBtn");
+                const cleanup = (res) => {
+                    modal.classList.add("hidden"); modal.classList.remove("flex");
+                    okBtn.removeEventListener("click", onOk); cancelBtn.removeEventListener("click", onCancel);
+                    resolve(res);
+                };
+                const onOk = () => cleanup(true);
+                const onCancel = () => cleanup(false);
+                okBtn.addEventListener("click", onOk); cancelBtn.addEventListener("click", onCancel);
+                modal.classList.remove("hidden"); modal.classList.add("flex");
+                lucide.createIcons();
+            });
+        }
+
+        function getUpcomingNotifications() {
+            const now = new Date();
+            const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+            const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+            const tomorrowKey = formatDateKey(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate());
+            const items = [];
+            state.events.forEach(ev => {
+                if (ev.completed) return;
+                const evTime = getEventDateTime(ev);
+                if (!evTime) return;
+                const rem = (ev.reminder && ev.reminder !== "none") ? Number(ev.reminder) : null;
+                const triggerTime = rem !== null ? new Date(evTime.getTime() - rem * 60000) : null;
+                let status = null, statusLabel = "", sortOrder = 99;
+                if (triggerTime && now >= triggerTime && now <= new Date(evTime.getTime() + 60 * 60000)) {
+                    status = "due"; statusLabel = "ครบกำหนดแจ้งเตือนแล้ว"; sortOrder = 1;
+                } else if (ev.startDate === todayKey) {
+                    status = "today"; statusLabel = "วันนี้"; sortOrder = 2;
+                } else if (ev.startDate === tomorrowKey) {
+                    status = "tomorrow"; statusLabel = "พรุ่งนี้"; sortOrder = 3;
+                }
+                if (status) items.push({ ev, status, statusLabel, sortOrder, isRead: state.acknowledgedIds.has(ev.id) });
+            });
+            return items.sort((a, b) => a.sortOrder - b.sortOrder);
+        }
+
+        function updateNotificationCenter() {
+            const items = getUpcomingNotifications();
+            const unreadCount = items.filter(x => !x.isRead).length;
+            const badge = document.getElementById("notificationBadge");
+            if (unreadCount > 0) { badge.textContent = unreadCount > 9 ? "9+" : unreadCount; badge.classList.remove("hidden"); }
+            else badge.classList.add("hidden");
+
+            const list = document.getElementById("notificationList");
+            if (!list) return;
+            list.innerHTML = "";
+            if (items.length === 0) {
+                list.innerHTML = `<div class="py-8 text-center text-stone-400"><i data-lucide="bell-off" class="w-8 h-8 mx-auto mb-2 opacity-60"></i><p class="text-xs font-display">ไม่มีกิจกรรมแจ้งเตือนในวันนี้หรือพรุ่งนี้</p></div>`;
+                return;
             }
+            items.forEach(({ ev, status, statusLabel, isRead }) => {
+                const badgeColor = status === "due" ? "bg-rose-100 text-rose-700" : status === "today" ? "bg-amber-100 text-amber-700" : "bg-sky-100 text-sky-700";
+                const card = document.createElement("div");
+                card.className = `p-3 rounded-2xl border flex flex-col gap-1.5 ${isRead ? "bg-cream/40 border-sand/60 opacity-70" : "bg-white border-terracotta/30"}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-display font-medium ${badgeColor}">${statusLabel}</span>
+                        ${!isRead ? `<button data-id="${ev.id}" class="ack-notif-btn text-[11px] font-display text-stone-500 hover:text-terracotta">รับทราบ</button>` : `<span class="text-[10px] text-stone-400 font-display">อ่านแล้ว</span>`}
+                    </div>
+                    <div class="cursor-pointer open-notif-detail" data-id="${ev.id}">
+                        <p class="font-display font-medium text-sm text-stone-800 truncate">${escapeHtml(ev.title)}</p>
+                        <p class="text-xs text-stone-500">${ev.time ? `เวลา ${ev.time} น.` : "ตลอดวัน"}${ev.location ? ` • ${escapeHtml(ev.location)}` : ""}</p>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            list.querySelectorAll(".ack-notif-btn").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); state.acknowledgedIds.add(btn.dataset.id); updateNotificationCenter(); }));
+            list.querySelectorAll(".open-notif-detail").forEach(el => el.addEventListener("click", () => {
+                state.acknowledgedIds.add(el.dataset.id);
+                document.getElementById("notificationPanel").classList.add("hidden");
+                updateNotificationCenter();
+                openDetailModal(el.dataset.id);
+            }));
+            lucide.createIcons();
+        }
+
+        function playGentleChime() {
+            if (!state.soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.15, now + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(now); osc.stop(now + 0.6);
+            } catch (e) {}
+        }
+
+        function triggerNotificationPopup(title, body) {
+            playGentleChime();
+            showToast(`🔔 ${title}: ${body}`);
+            if (state.browserNotifEnabled && "Notification" in window && Notification.permission === "granted") {
+                try { new Notification(title, { body }); } catch (e) {}
+            }
+        }
+
+        function startReminderChecker() {
+            setInterval(() => {
+                getUpcomingNotifications().forEach(item => {
+                    if (item.status === "due" && !state.triggeredPopupIds.has(item.ev.id)) {
+                        state.triggeredPopupIds.add(item.ev.id);
+                        triggerNotificationPopup("ถึงเวลาแจ้งเตือนกิจกรรม", `${item.ev.title} (${item.ev.time || "วันนี้"})`);
+                        updateNotificationCenter();
+                    }
+                });
+            }, 30000);
+        }
+
+        function setupEventListeners() {
+            // Login & Logout
+            document.getElementById("loginForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const email = document.getElementById("loginEmailInput").value.trim();
+                const password = document.getElementById("loginPasswordInput").value;
+                const errEl = document.getElementById("loginErrorText");
+                errEl.classList.add("hidden");
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } catch (err) {
+                    errEl.textContent = "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชีนี้ไม่ได้รับอนุญาต";
+                    errEl.classList.remove("hidden");
+                }
+            });
+            document.getElementById("logoutBtn").addEventListener("click", async () => {
+                closeMembersModal();
+                if (state.useFirebase && auth) await signOut(auth);
+                state.isPreviewMode = false;
+                state.events = [];
+                document.getElementById("loginOverlay").classList.remove("hidden");
+                showToast("ออกจากระบบเรียบร้อย");
+            });
+
+            // Day Modal
+            document.getElementById("closeDayModalBtn").addEventListener("click", closeDayModal);
+            document.getElementById("dayModalAddBtn").addEventListener("click", () => {
+                const dk = state.activeDayKey;
+                closeDayModal();
+                openEventModal(null, dk);
+            });
+
+            // Notification Panel
+            const notifBtn = document.getElementById("openNotificationPanelBtn");
+            const notifPanel = document.getElementById("notificationPanel");
+            notifBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                notifPanel.classList.toggle("hidden");
+                if (!notifPanel.classList.contains("hidden")) updateNotificationCenter();
+            });
+            document.addEventListener("click", (e) => {
+                if (!notifPanel.contains(e.target) && !notifBtn.contains(e.target)) notifPanel.classList.add("hidden");
+            });
+            document.getElementById("markAllReadBtn").addEventListener("click", () => {
+                getUpcomingNotifications().forEach(i => state.acknowledgedIds.add(i.ev.id));
+                updateNotificationCenter();
+                showToast("รับทราบทั้งหมดแล้ว");
+            });
+            document.getElementById("toggleSoundBtn").addEventListener("click", () => {
+                state.soundEnabled = !state.soundEnabled;
+                document.getElementById("soundLabel").textContent = state.soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+                document.getElementById("soundIcon").setAttribute("data-lucide", state.soundEnabled ? "volume-2" : "volume-x");
+                lucide.createIcons();
+            });
+            document.getElementById("toggleBrowserNotifBtn").addEventListener("click", async () => {
+                if (!("Notification" in window)) return showToast("เบราว์เซอร์ไม่รองรับ");
+                if (state.browserNotifEnabled) {
+                    state.browserNotifEnabled = false;
+                    document.getElementById("browserNotifLabel").textContent = "เบราว์เซอร์: ปิด";
+                } else {
+                    const perm = await Notification.requestPermission();
+                    if (perm === "granted") {
+                        state.browserNotifEnabled = true;
+                        document.getElementById("browserNotifLabel").textContent = "เบราว์เซอร์: เปิด";
+                    }
+                }
+            });
+            document.getElementById("testNotifBtn").addEventListener("click", () => triggerNotificationPopup("ทดสอบการแจ้งเตือน", "ระบบพร้อมใช้งาน!"));
+
+            // Month navigation
+            document.getElementById("prevMonthBtn").addEventListener("click", () => { state.currentMonth--; if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; } renderAll(); });
+            document.getElementById("nextMonthBtn").addEventListener("click", () => { state.currentMonth++; if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; } renderAll(); });
+            document.getElementById("todayBtn").addEventListener("click", () => { const n = new Date(); state.currentYear = n.getFullYear(); state.currentMonth = n.getMonth(); renderAll(); });
+
+            // View toggle
+            const vMonth = document.getElementById("viewMonthBtn");
+            const vAgenda = document.getElementById("viewAgendaBtn");
+            vMonth.addEventListener("click", () => {
+                state.viewMode = "month";
+                vMonth.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition bg-white text-stone-800 shadow-sm";
+                vAgenda.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition text-stone-600 hover:text-stone-800";
+                renderAll();
+            });
+            vAgenda.addEventListener("click", () => {
+                state.viewMode = "agenda";
+                vAgenda.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition bg-white text-stone-800 shadow-sm";
+                vMonth.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display text-sm font-medium transition text-stone-600 hover:text-stone-800";
+                renderAll();
+            });
+
+            // Search & Filter
+            document.getElementById("searchInput").addEventListener("input", (e) => { state.searchQuery = e.target.value.trim(); renderAll(); });
+            document.getElementById("categoryFilter").addEventListener("change", (e) => { state.selectedCategoryFilter = e.target.value; renderAll(); });
+
+            // Modals
+            document.getElementById("openAddEventBtn").addEventListener("click", () => openEventModal());
+            document.getElementById("closeEventModalBtn").addEventListener("click", closeEventModal);
+            document.getElementById("cancelEventBtn").addEventListener("click", closeEventModal);
+            document.getElementById("closeDetailModalBtn").addEventListener("click", closeDetailModal);
+            document.getElementById("downloadIcsBtn").addEventListener("click", () => downloadIcsForEvent(state.events.find(e => e.id === state.activeEventId)));
+            document.getElementById("editEventBtn").addEventListener("click", () => { closeDetailModal(); openEventModal(state.activeEventId); });
+            document.getElementById("deleteEventBtn").addEventListener("click", async () => {
+                const ok = await confirmDialog("ยืนยันการลบกิจกรรม", "คุณต้องการลบกิจกรรมนี้ใช่หรือไม่?");
+                if (!ok) return;
+                if (state.useFirebase && db) await deleteDoc(doc(db, "artifacts", appId, "public", "data", "family_events", state.activeEventId));
+                else { state.events = state.events.filter(e => e.id !== state.activeEventId); renderAll(); }
+                closeDetailModal();
+                showToast("ลบกิจกรรมเรียบร้อย");
+            });
+
+            document.getElementById("openMembersModalBtn").addEventListener("click", openMembersModal);
+            document.getElementById("closeMembersModalBtn").addEventListener("click", closeMembersModal);
+            document.getElementById("editTitleTriggerBtn").addEventListener("click", openTitleModal);
+            document.getElementById("openTitleModalFromSettingsBtn").addEventListener("click", () => { closeMembersModal(); openTitleModal(); });
+            document.getElementById("closeTitleModalBtn").addEventListener("click", closeTitleModal);
+            document.getElementById("cancelTitleBtn").addEventListener("click", closeTitleModal);
+            document.getElementById("resetTitleBtn").addEventListener("click", () => {
+                document.getElementById("customTitleInput").value = DEFAULT_CALENDAR_TITLE;
+                document.getElementById("customSubtitleInput").value = "";
+            });
+            document.getElementById("titleForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                await saveCalendarMeta(document.getElementById("customTitleInput").value, document.getElementById("customSubtitleInput").value);
+                closeTitleModal();
+                showToast("บันทึกชื่อปฏิทินเรียบร้อย");
+            });
+            document.getElementById("closeLightboxBtn").addEventListener("click", () => {
+                document.getElementById("lightboxModal").classList.add("hidden");
+                document.getElementById("lightboxModal").classList.remove("flex");
+            });
+            document.getElementById("selectAllMembersBtn").addEventListener("click", () => {
+                document.querySelectorAll('input[name="memberCheckbox"]').forEach(cb => cb.checked = true);
+            });
+
+            // File Upload with auto image compression
+            document.getElementById("eventFileInput").addEventListener("change", async (e) => {
+                const files = Array.from(e.target.files || []);
+                for (const file of files) {
+                    if (file.type && file.type.startsWith("image/")) {
+                        try {
+                            const dataUrl = await compressImageToDataUrl(file);
+                            state.tempAttachments.push({ name: file.name, type: "image/jpeg", size: Math.round(dataUrl.length * 0.75), dataUrl });
+                            renderFormAttachments();
+                        } catch (err) { showToast(`บีบอัดรูป ${file.name} ไม่สำเร็จ`); }
+                    } else {
+                        if (file.size > 600 * 1024) { showToast(`ไฟล์ ${file.name} ใหญ่เกิน 600KB`); continue; }
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            state.tempAttachments.push({ name: file.name, type: file.type, size: file.size, dataUrl: reader.result });
+                            renderFormAttachments();
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }
+                e.target.value = "";
+            });
+
+            // Save Event Form
+            document.getElementById("eventForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const id = document.getElementById("eventIdInput").value;
+                const checked = Array.from(document.querySelectorAll('input[name="memberCheckbox"]:checked')).map(c => c.value);
+                const memberIds = checked.length === state.members.length || checked.length === 0 ? ["all"] : checked;
+                const payload = {
+                    title: document.getElementById("eventTitleInput").value.trim(),
+                    startDate: document.getElementById("eventStartDateInput").value,
+                    endDate: document.getElementById("eventEndDateInput").value || document.getElementById("eventStartDateInput").value,
+                    time: document.getElementById("eventTimeInput").value,
+                    category: document.getElementById("eventCategoryInput").value,
+                    location: document.getElementById("eventLocationInput").value.trim(),
+                    reminder: document.getElementById("eventReminderInput").value,
+                    description: document.getElementById("eventDescInput").value.trim(),
+                    memberIds,
+                    attachments: state.tempAttachments,
+                    completed: false
+                };
+                try {
+                    if (state.useFirebase && db) {
+                        if (id) await updateDoc(doc(db, "artifacts", appId, "public", "data", "family_events", id), payload);
+                        else await addDoc(collection(db, "artifacts", appId, "public", "data", "family_events"), payload);
+                    } else {
+                        if (id) {
+                            const idx = state.events.findIndex(x => x.id === id);
+                            if (idx > -1) state.events[idx] = { id, ...payload };
+                        } else state.events.push({ id: "ev_" + Date.now(), ...payload });
+                        renderAll();
+                    }
+                    closeEventModal();
+                    showToast(id ? "อัปเดตกิจกรรมเรียบร้อย" : "เพิ่มกิจกรรมใหม่เรียบร้อย");
+                } catch (err) {
+                    showToast("เกิดข้อผิดพลาดในการบันทึก");
+                }
+            });
+
+            // Add Member
+            document.getElementById("addMemberForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const name = document.getElementById("newMemberName").value.trim();
+                const color = document.getElementById("newMemberColor").value;
+                if (!name) return;
+                if (state.useFirebase && db) await addDoc(collection(db, "artifacts", appId, "public", "data", "family_members"), { name, color });
+                else { state.members.push({ id: "m_" + Date.now(), name, color }); renderMembersListInModal(); renderMemberFilters(); renderAll(); }
+                document.getElementById("newMemberName").value = "";
+                showToast("เพิ่มสมาชิกเรียบร้อย");
+            });
+
+            // Add Category
+            document.getElementById("categoryForm").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const label = document.getElementById("newCategoryLabel").value.trim();
+                const color = document.getElementById("newCategoryColor").value;
+                if (!label) return;
+                const key = "cat_" + Date.now();
+                state.categories[key] = { label, bg: color + "22", text: color, icon: "tag" };
+                renderCategorySelects();
+                renderCategoriesListInModal();
+                if (state.useFirebase && db) await setDoc(doc(db, "artifacts", appId, "public", "data", "family_settings", "general"), { categories: state.categories }, { merge: true });
+                document.getElementById("newCategoryLabel").value = "";
+                showToast("เพิ่มหมวดหมู่เรียบร้อย");
+            });
+
+            window.addEventListener("resize", () => { if (state.viewMode === "month") renderCalendarGrid(); });
+        }
+
+        // Register PWA Service Worker
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
         }
 
         window.addEventListener("load", initApp);
-    </script>
-
-    <!-- PWA Service Worker Registration -->
-    <script>
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./sw.js")
-                    .then(() => console.log("PWA Service Worker ready"))
-                    .catch((err) => console.warn("SW error:", err));
-            });
-        }
     </script>
 </body>
 </html>
