@@ -296,11 +296,11 @@
                 <!-- Map Pin Picker -->
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                        <label class="text-sm font-medium text-stone-700 flex items-center gap-1.5">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-sage"></i>
-                            <span>ปักหมุดตำแหน่งบนแผนที่</span>
-                        </label>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" id="locateMeMapBtn" class="px-2.5 py-1 rounded-lg bg-sage/15 hover:bg-sage/25 text-xs font-display text-sage font-medium transition inline-flex items-center gap-1">
+                                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                                <span>พิกัดปัจจุบัน</span>
+                            </button>
                             <button type="button" id="searchMapLocationBtn" class="px-2.5 py-1 rounded-lg bg-sand/70 hover:bg-sand text-xs font-display text-stone-700 transition">ค้นหาจากชื่อสถานที่</button>
                             <button type="button" id="clearMapPinBtn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-display text-rose-600 transition">ล้างหมุด</button>
                         </div>
@@ -963,8 +963,18 @@
                             </div>
                             <p class="font-display font-semibold text-sm text-stone-800 truncate">${escapeHtml(ev.title)}</p>
                             <p class="text-xs text-stone-500">${ev.time ? `เวลา ${ev.time} น.` : "ตลอดวัน"}${ev.location ? ` • ${escapeHtml(ev.location)}` : ""}</p>
+                            ${ev.coords && typeof ev.coords.lat === "number" ? `
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <a href="https://www.google.com/maps/dir/?api=1&destination=${ev.coords.lat},${ev.coords.lng}" target="_blank" rel="noopener noreferrer" class="quick-nav-link inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-terracotta/10 hover:bg-terracotta/20 text-[10px] font-display font-medium text-terracotta transition">
+                                    <i data-lucide="navigation" class="w-3 h-3"></i><span>Google Maps</span>
+                                </a>
+                                <a href="https://maps.apple.com/?daddr=${ev.coords.lat},${ev.coords.lng}" target="_blank" rel="noopener noreferrer" class="quick-nav-link inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-200/70 hover:bg-stone-300/70 text-[10px] font-display font-medium text-stone-700 transition">
+                                    <i data-lucide="compass" class="w-3 h-3"></i><span>Apple Maps</span>
+                                </a>
+                            </div>` : ""}
                         </div>
                         <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400 self-center shrink-0"></i>`;
+                    card.querySelectorAll(".quick-nav-link").forEach(a => a.addEventListener("click", e => e.stopPropagation()));
                     card.addEventListener("click", () => {
                         closeDayModal();
                         openDetailModal(ev.id);
@@ -1367,9 +1377,19 @@
                     <div class="cursor-pointer open-notif-detail" data-id="${ev.id}">
                         <p class="font-display font-medium text-sm text-stone-800 truncate">${escapeHtml(ev.title)}</p>
                         <p class="text-xs text-stone-500">${ev.time ? `เวลา ${ev.time} น.` : "ตลอดวัน"}${ev.location ? ` • ${escapeHtml(ev.location)}` : ""}</p>
+                        ${ev.coords && typeof ev.coords.lat === "number" ? `
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=${ev.coords.lat},${ev.coords.lng}" target="_blank" rel="noopener noreferrer" class="notif-nav-link inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-terracotta/10 hover:bg-terracotta/20 text-[10px] font-display font-medium text-terracotta transition">
+                                <i data-lucide="navigation" class="w-3 h-3"></i><span>Google Maps</span>
+                            </a>
+                            <a href="https://maps.apple.com/?daddr=${ev.coords.lat},${ev.coords.lng}" target="_blank" rel="noopener noreferrer" class="notif-nav-link inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-200/70 hover:bg-stone-300/70 text-[10px] font-display font-medium text-stone-700 transition">
+                                <i data-lucide="compass" class="w-3 h-3"></i><span>Apple Maps</span>
+                            </a>
+                        </div>` : ""}
                     </div>`;
                 list.appendChild(card);
             });
+            list.querySelectorAll(".notif-nav-link").forEach(a => a.addEventListener("click", e => e.stopPropagation()));
             list.querySelectorAll(".ack-notif-btn").forEach(btn => {
                 btn.addEventListener("click", (e) => { e.stopPropagation(); state.acknowledgedIds.add(btn.dataset.id); updateNotificationCenter(); });
             });
@@ -1635,6 +1655,20 @@
             document.getElementById("clearMapPinBtn").addEventListener("click", () => {
                 tempCoords = null;
                 setFormMarker(null);
+            });
+
+            document.getElementById("locateMeMapBtn").addEventListener("click", () => {
+                if (!navigator.geolocation) return showToast("เบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง");
+                showToast("กำลังค้นหาพิกัดปัจจุบัน...");
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        tempCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                        initOrUpdateFormMap(tempCoords);
+                        showToast("ปักหมุดพิกัดปัจจุบันเรียบร้อย");
+                    },
+                    () => showToast("ไม่สามารถดึงพิกัดได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง"),
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
             });
 
             document.getElementById("searchMapLocationBtn").addEventListener("click", async () => {
