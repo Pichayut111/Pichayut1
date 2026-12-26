@@ -215,13 +215,13 @@
         <!-- Calendar View Container -->
         <section id="monthViewContainer" class="bg-warmwhite rounded-3xl shadow-soft border border-sand/80 overflow-hidden">
             <div class="grid grid-cols-7 border-b border-sand bg-cream/70 text-center font-display text-xs sm:text-sm font-medium text-stone-500">
-                <div class="py-3 text-rose-500">อา.</div>
+                <div class="py-3 text-rose-500 bg-stone-200/40">อา.</div>
                 <div class="py-3">จ.</div>
                 <div class="py-3">อ.</div>
                 <div class="py-3">พ.</div>
                 <div class="py-3">พฤ.</div>
                 <div class="py-3">ศ.</div>
-                <div class="py-3 text-sky-600">ส.</div>
+                <div class="py-3 text-sky-600 bg-stone-200/40">ส.</div>
             </div>
             <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-sand/70"></div>
         </section>
@@ -611,6 +611,79 @@
         const DEFAULT_CALENDAR_TITLE = "ปฏิทินครอบครัว";
         const TITLE_STORAGE_KEY = "family_calendar_custom_meta_v1";
 
+        const THAI_HOLIDAYS = {
+            // 2568 (2025)
+            "2025-01-01": "วันขึ้นปีใหม่",
+            "2025-02-12": "วันมาฆบูชา",
+            "2025-04-06": "วันจักรี",
+            "2025-04-07": "ชดเชยวันจักรี",
+            "2025-04-13": "วันสงกรานต์",
+            "2025-04-14": "วันสงกรานต์",
+            "2025-04-15": "วันสงกรานต์",
+            "2025-04-16": "ชดเชยวันสงกรานต์",
+            "2025-05-01": "วันแรงงานแห่งชาติ",
+            "2025-05-04": "วันฉัตรมงคล",
+            "2025-05-05": "ชดเชยวันฉัตรมงคล",
+            "2025-05-11": "วันวิสาขบูชา",
+            "2025-05-12": "ชดเชยวันวิสาขบูชา",
+            "2025-06-03": "วันเฉลิมฯ พระราชินี",
+            "2025-07-10": "วันอาสาฬหบูชา",
+            "2025-07-11": "วันเข้าพรรษา",
+            "2025-07-28": "วันเฉลิมฯ ร.10",
+            "2025-08-12": "วันแม่แห่งชาติ",
+            "2025-10-13": "วันนวมินทรมหาราช",
+            "2025-10-23": "วันปิยมหาราช",
+            "2025-12-05": "วันพ่อแห่งชาติ",
+            "2025-12-10": "วันรัฐธรรมนูญ",
+            "2025-12-31": "วันสิ้นปี",
+            // 2569 (2026)
+            "2026-01-01": "วันขึ้นปีใหม่",
+            "2026-01-02": "หยุดชดเชยปีใหม่ (พิเศษ)",
+            "2026-03-03": "วันมาฆบูชา",
+            "2026-04-06": "วันจักรี",
+            "2026-04-13": "วันสงกรานต์",
+            "2026-04-14": "วันสงกรานต์",
+            "2026-04-15": "วันสงกรานต์",
+            "2026-05-01": "วันแรงงานแห่งชาติ",
+            "2026-05-04": "วันฉัตรมงคล",
+            "2026-05-31": "วันวิสาขบูชา",
+            "2026-06-01": "ชดเชยวันวิสาขบูชา",
+            "2026-06-03": "วันเฉลิมฯ พระราชินี",
+            "2026-07-28": "วันเฉลิมฯ ร.10",
+            "2026-07-29": "วันอาสาฬหบูชา",
+            "2026-07-30": "วันเข้าพรรษา",
+            "2026-08-12": "วันแม่แห่งชาติ",
+            "2026-10-13": "วันนวมินทรมหาราช",
+            "2026-10-23": "วันปิยมหาราช",
+            "2026-12-05": "วันพ่อแห่งชาติ",
+            "2026-12-07": "ชดเชยวันพ่อแห่งชาติ",
+            "2026-12-10": "วันรัฐธรรมนูญ",
+            "2026-12-31": "วันสิ้นปี",
+            // 2570 (2027)
+            "2027-01-01": "วันขึ้นปีใหม่",
+            "2027-02-21": "วันมาฆบูชา",
+            "2027-02-22": "ชดเชยวันมาฆบูชา",
+            "2027-04-06": "วันจักรี",
+            "2027-04-13": "วันสงกรานต์",
+            "2027-04-14": "วันสงกรานต์",
+            "2027-04-15": "วันสงกรานต์",
+            "2027-05-01": "วันแรงงานแห่งชาติ",
+            "2027-05-04": "วันฉัตรมงคล",
+            "2027-05-20": "วันวิสาขบูชา",
+            "2027-06-03": "วันเฉลิมฯ พระราชินี",
+            "2027-07-18": "วันอาสาฬหบูชา",
+            "2027-07-19": "ชดเชยวันอาสาฬหบูชา",
+            "2027-07-28": "วันเฉลิมฯ ร.10",
+            "2027-08-12": "วันแม่แห่งชาติ",
+            "2027-10-13": "วันนวมินทรมหาราช",
+            "2027-10-23": "วันปิยมหาราช",
+            "2027-10-25": "ชดเชยวันปิยมหาราช",
+            "2027-12-05": "วันพ่อแห่งชาติ",
+            "2027-12-06": "ชดเชยวันพ่อแห่งชาติ",
+            "2027-12-10": "วันรัฐธรรมนูญ",
+            "2027-12-31": "วันสิ้นปี"
+        };
+
         let state = {
             currentYear: new Date().getFullYear(),
             currentMonth: new Date().getMonth(),
@@ -942,7 +1015,14 @@
 
             const list = document.getElementById("dayModalList");
             list.innerHTML = "";
-            if (dayEvents.length === 0) {
+            const holidayName = THAI_HOLIDAYS[dateKey];
+            if (holidayName) {
+                const hBanner = document.createElement("div");
+                hBanner.className = "px-3.5 py-2.5 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-700 flex items-center gap-2 text-xs font-display font-medium";
+                hBanner.innerHTML = `<i data-lucide="flag" class="w-4 h-4 shrink-0 text-rose-500"></i><span>วันหยุดราชการ: ${escapeHtml(holidayName)}</span>`;
+                list.appendChild(hBanner);
+            }
+            if (dayEvents.length === 0 && !holidayName) {
                 list.innerHTML = `
                     <div class="py-8 text-center text-stone-400">
                         <i data-lucide="calendar-plus" class="w-8 h-8 mx-auto mb-2 opacity-60"></i>
@@ -1838,19 +1918,30 @@
 
                 const dateKey = formatDateKey(cellYear, cellMonth, dayNum);
                 const isToday = dateKey === todayKey;
+                const holidayName = THAI_HOLIDAYS[dateKey];
+                const dayOfWeek = i % 7;
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
                 const dayEvents = events.filter(ev => dateKey >= (ev.startDate || "") && dateKey <= (ev.endDate || ev.startDate || ""));
 
                 const cell = document.createElement("div");
-                cell.className = `calendar-cell p-1.5 sm:p-2 flex flex-col gap-1 transition cursor-pointer hover:bg-cream/80 ${isCurrentMonth ? "bg-warmwhite" : "bg-sand/25 text-stone-400"}`;
+                cell.className = `calendar-cell p-1.5 sm:p-2 flex flex-col gap-1 transition cursor-pointer hover:bg-cream/80 ${isCurrentMonth ? (holidayName ? "bg-rose-50/50" : (isWeekend ? "bg-stone-200/40" : "bg-warmwhite")) : (isWeekend ? "bg-stone-200/30 text-stone-400" : "bg-sand/25 text-stone-400")}`;
                 cell.addEventListener("click", () => openDayModal(dateKey));
 
                 const dayHeader = document.createElement("div");
                 dayHeader.className = "flex items-center justify-between";
                 const numSpan = document.createElement("span");
-                numSpan.className = `font-display text-xs sm:text-sm font-medium w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full ${isToday ? "bg-terracotta text-white shadow-xs" : ""}`;
+                numSpan.className = `font-display text-xs sm:text-sm font-medium w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-full ${isToday ? "bg-terracotta text-white shadow-xs" : (holidayName && isCurrentMonth ? "text-rose-600 font-semibold" : "")}`;
                 numSpan.textContent = dayNum;
                 dayHeader.appendChild(numSpan);
                 cell.appendChild(dayHeader);
+
+                if (holidayName) {
+                    const hTag = document.createElement("div");
+                    hTag.className = "text-[9px] sm:text-[10px] font-display text-rose-600 bg-rose-100/80 px-1.5 py-0.5 rounded truncate leading-tight";
+                    hTag.title = holidayName;
+                    hTag.textContent = holidayName;
+                    cell.appendChild(hTag);
+                }
 
                 const evList = document.createElement("div");
                 evList.className = "flex flex-col gap-1 overflow-hidden";
