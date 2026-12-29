@@ -305,6 +305,11 @@
                             <button type="button" id="clearMapPinBtn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-display text-rose-600 transition">ล้างหมุด</button>
                         </div>
                     </div>
+                    <!-- Manual Lat/Lng Coordinate Search -->
+                    <div class="flex items-center gap-2 mb-2">
+                        <input type="text" id="eventCoordsInput" placeholder="ระบุพิกัด เช่น 9.5120, 100.0136" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-cream border border-sand focus:border-terracotta outline-none text-xs">
+                        <button type="button" id="applyCoordsBtn" class="px-3 py-1.5 rounded-xl bg-terracotta/15 hover:bg-terracotta/25 text-terracotta font-display text-xs font-medium shrink-0 transition">ไปที่พิกัด</button>
+                    </div>
                     <div id="eventFormMap" class="w-full h-52 rounded-2xl border border-sand overflow-hidden bg-cream z-10"></div>
                     <p id="eventCoordsLabel" class="text-[11px] text-stone-400 mt-1">แตะบนแผนที่เพื่อปักหมุดตำแหน่ง (ยังไม่เลือกพิกัด)</p>
                 </div>
@@ -716,11 +721,18 @@
 
         function updateCoordsLabel(coords) {
             const label = document.getElementById("eventCoordsLabel");
+            const input = document.getElementById("eventCoordsInput");
             if (!label) return;
             if (coords && typeof coords.lat === "number" && typeof coords.lng === "number") {
                 label.textContent = `พิกัดที่ปักหมุด: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`;
+                if (input && document.activeElement !== input) {
+                    input.value = `${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`;
+                }
             } else {
                 label.textContent = "แตะบนแผนที่เพื่อปักหมุดตำแหน่ง (ยังไม่เลือกพิกัด)";
+                if (input && document.activeElement !== input) {
+                    input.value = "";
+                }
             }
         }
 
@@ -1739,6 +1751,21 @@
                 setFormMarker(null);
             });
 
+            document.getElementById("applyCoordsBtn").addEventListener("click", () => {
+                const raw = document.getElementById("eventCoordsInput").value.trim();
+                if (!raw) return showToast("กรุณากรอกพิกัดละติจูด, ลองจิจูด");
+                const parts = raw.split(/[,\s]+/).filter(Boolean);
+                if (parts.length < 2) return showToast("รูปแบบไม่ถูกต้อง ตัวอย่าง: 9.5120, 100.0136");
+                const lat = parseFloat(parts[0]);
+                const lng = parseFloat(parts[1]);
+                if (Number.isNaN(lat) || Number.isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                    return showToast("ค่าพิกัดไม่ถูกต้อง (ละติจูด -90 ถึง 90, ลองจิจูด -180 ถึง 180)");
+                }
+                tempCoords = { lat, lng };
+                initOrUpdateFormMap(tempCoords);
+                showToast("ปักหมุดตามพิกัดที่ระบุเรียบร้อย");
+            });
+
             document.getElementById("locateMeMapBtn").addEventListener("click", () => {
                 if (!navigator.geolocation) return showToast("เบราว์เซอร์นี้ไม่รองรับการระบุตำแหน่ง");
                 showToast("กำลังค้นหาพิกัดปัจจุบัน...");
@@ -1948,10 +1975,14 @@
                 const maxShow = window.innerWidth < 768 ? 2 : 3;
                 dayEvents.slice(0, maxShow).forEach(ev => {
                     const pill = document.createElement("div");
-                    pill.className = "event-pill w-full text-left px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-display text-white truncate flex items-center gap-1 shadow-xs";
+                    pill.className = "event-pill w-full text-left px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-display text-white truncate flex items-center gap-1 shadow-xs hover:opacity-90 transition";
                     pill.style.backgroundColor = getEventPrimaryColor(ev);
                     const hasReminder = ev.reminder && ev.reminder !== "none";
                     pill.innerHTML = `${hasReminder ? `<i data-lucide="bell" class="w-2.5 h-2.5 shrink-0"></i>` : ""}<span class="truncate">${ev.time ? `${ev.time} ` : ""}${escapeHtml(ev.title)}</span>`;
+                    pill.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        openDetailModal(ev.id);
+                    });
                     evList.appendChild(pill);
                 });
                 if (dayEvents.length > maxShow) {
