@@ -1981,7 +1981,7 @@
                     pill.innerHTML = `${hasReminder ? `<i data-lucide="bell" class="w-2.5 h-2.5 shrink-0"></i>` : ""}<span class="truncate">${ev.time ? `${ev.time} ` : ""}${escapeHtml(ev.title)}</span>`;
                     pill.addEventListener("click", (e) => {
                         e.stopPropagation();
-                        openDetailModal(ev.id);
+                        openDayModal(dateKey);
                     });
                     evList.appendChild(pill);
                 });
